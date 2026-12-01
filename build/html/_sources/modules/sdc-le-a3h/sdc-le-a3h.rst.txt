@@ -35,10 +35,7 @@ SDC-LE-A3的宽压版本，5V宽压支持，适应复杂供电环境，采用贴
 
 认证证书
 ~~~~~~~~~~
-- **CE-RED**：符合欧盟无线电设备指令，通过CE认证
-  - 下载链接：`CE-RED证书 <../certificates/sdc-le-a3h-ce-red.pdf>`_
-- **FCC**：符合美国联邦通信委员会标准，通过FCC认证
-  - 下载链接：`FCC证书 <../certificates/sdc-le-a3h-fcc.pdf>`_
-- **SRRC**：符合中国无线电管理委员会标准，通过SRRC认证
-  - 下载链接：`SRRC证书 <../certificates/sdc-le-a3h-srrc.pdf>`_
+- **CE-RED**：符合欧盟无线电设备指令，通过CE认证（证书文件暂未提供）
+- **FCC**：符合美国联邦通信委员会标准，通过FCC认证（证书文件暂未提供）
+- **SRRC**：符合中国无线电管理委员会标准，通过SRRC认证（证书文件暂未提供）
 - **BQB**：符合蓝牙技术联盟标准，通过BQB认证（QDID:222495/224079）

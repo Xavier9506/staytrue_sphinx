@@ -69,9 +69,9 @@ PuroFit APP 的下载渠道、纯蓝牙测试入口与关键信息查看，见 :
 认证证书
 ~~~~~~~~~~
 - **CE-RED**：符合欧盟无线电设备指令，通过CE认证
-  - 下载链接：`CE-RED证书 <certificates/sdc-le-01d-ce-red.pdf>`_
+  - 下载链接：`CE-RED证书 <certificates/sdc-le-01d-ce.pdf>`_
 - **FCC**：符合美国联邦通信委员会标准，可通过FCC认证
-   - 下载链接：`FCC证书 <certificates/sdc-le-01d-fcc.pdf>`_
+  - 下载链接：`FCC证书 <certificates/sdc-le-01d-fcc.pdf>`_
 - **SRRC**：符合中国无线电管理委员会标准，通过SRRC认证
   - 下载链接：`SRRC证书 <certificates/sdc-le-01d-srrc.pdf>`_
 - **BQB**：符合蓝牙技术联盟标准，通过BQB认证（QDID:144126）
