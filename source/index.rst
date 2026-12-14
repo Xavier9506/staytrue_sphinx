@@ -33,7 +33,7 @@
    :maxdepth: 2
    :caption: 接口说明
 
-   protocol/serial-protocol
+   protocol/serial-protocol_V1.1
 
 APP 接入测试
 ============

@@ -1,0 +1,3222 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>健身器材串口通信协议（模组 ↔ 器材 MCU） &#8212; staytrue 0.1 文档</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/classic.css?v=2bf1fcf8" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=922a0d3a" />
+    
+    <script src="../_static/documentation_options.js?v=7c91f8fd"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/translations.js?v=540d3cec"></script>
+    <script type="module">import mermaid from "../_static/js/mermaid.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="模组接入 APP 测试指导" href="../app-test/app-guide.html" />
+    <link rel="prev" title="SDC-HR-P01（心率监测型）" href="../modules/sdc-hr-p01/sdc-hr-p01.html" />
+ 
+<style type="text/css">
+    /* Hide search-related elements */
+    #searchbox {
+        display: none !important;
+    }
+
+    .search {
+        display: none !important;
+    }
+</style>
+
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>导航</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../genindex.html" title="总索引"
+             accesskey="I">索引</a></li>
+        <li class="right" >
+          <a href="../app-test/app-guide.html" title="模组接入 APP 测试指导"
+             accesskey="N">下一页</a> |</li>
+        <li class="right" >
+          <a href="../modules/sdc-hr-p01/sdc-hr-p01.html" title="SDC-HR-P01（心率监测型）"
+             accesskey="P">上一页</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../index.html">staytrue 0.1 文档</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">健身器材串口通信协议（模组 ↔ 器材 MCU）</a></li>
+
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="mcu">
+<h1>健身器材串口通信协议（模组 ↔ 器材 MCU）<a class="headerlink" href="#mcu" title="链接到此标题。">¶</a></h1>
+<p><strong>文档版本：V1.1</strong>　　<strong>修订日期：2026-12-10</strong></p>
+<blockquote>
+<div><p>本协议用于 SDC-LE-05 / SDC-LE-02HS / SDC-LE-02HD 蓝牙模组</p>
+</div></blockquote>
+<blockquote>
+<div><p>本文档描述蓝牙模组与跑步机 / 健身车 / 椭圆机等器材 MCU 之间的 UART 协议。</p>
+</div></blockquote>
+<blockquote>
+<div><p>文中&quot;模组&quot;指蓝牙模组，&quot;器材&quot;指器材主控 MCU，<strong>以固件实际行为为准</strong>（与旧版文档冲突时，以本文档为准）。</p>
+</div></blockquote>
+<section id="id1">
+<h2>目录<a class="headerlink" href="#id1" title="链接到此标题。">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>章节</p></th>
+<th class="head"><p>内容</p></th>
+<th class="head"><p>读者</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>快速接入（器材侧最小实现）</p></td>
+<td><p>器材 MCU 开发，<strong>先读</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>术语、数值约定与量纲</p></td>
+<td><p>全体</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>物理层与硬件</p></td>
+<td><p>硬件 / 结构</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>帧格式与解析</p></td>
+<td><p>器材 MCU、测试</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>模组调度与时序</p></td>
+<td><p>器材 MCU、测试</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>命令总表</p></td>
+<td><p>全体</p></td>
+</tr>
+<tr class="row-even"><td><p>6</p></td>
+<td><p>命令详解</p></td>
+<td><p>器材 MCU、APP</p></td>
+</tr>
+<tr class="row-odd"><td><p>7</p></td>
+<td><p>典型流程</p></td>
+<td><p>全体</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>约束速查</p></td>
+<td><p>全体</p></td>
+</tr>
+<tr class="row-odd"><td><p>附录 A~E</p></td>
+<td><p>型号电平 / 实现限制 / 未启用命令 / 验收用例 / 修订记录</p></td>
+<td><p>按需</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<hr class="docutils" />
+<section id="id2">
+<h2>0. 快速接入（器材侧最小实现）<a class="headerlink" href="#id2" title="链接到此标题。">¶</a></h2>
+<section id="id3">
+<h3>0.1 接线与串口参数<a class="headerlink" href="#id3" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项目</p></th>
+<th class="head"><p>值</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>电平</p></td>
+<td><p>TTL，见 2.2 型号表</p></td>
+</tr>
+<tr class="row-odd"><td><p>串口</p></td>
+<td><p>RX / TX / GND（<strong>必须共地</strong>）</p></td>
+</tr>
+<tr class="row-even"><td><p>数据位</p></td>
+<td><p>8</p></td>
+</tr>
+<tr class="row-odd"><td><p>校验位</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>停止位</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>波特率</p></td>
+<td><p><strong>9600</strong>（模组会自动扫描，见 2.3）</p></td>
+</tr>
+<tr class="row-even"><td><p>流控</p></td>
+<td><p>无</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id4">
+<h3>0.2 必须应答的 4 条命令<a class="headerlink" href="#id4" title="链接到此标题。">¶</a></h3>
+<p>器材侧只要实现下表 4 条应答即可跑通全流程。<code class="docutils literal notranslate"><span class="pre">FCS</span></code> 为第 2 字节起、数据末字节止的逐字节异或（见 3.2）。</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>时机</p></th>
+<th class="head"><p>模组发出</p></th>
+<th class="head"><p>器材必须回复</p></th>
+<th class="head"><p>不回复的后果</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>未锁定波特率，每 500 ms</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">00</span> <span class="pre">50</span> <span class="pre">03</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">00</span> <span class="pre">&lt;厂商W&gt;&lt;机型W&gt;</span> <span class="pre">FCS</span> <span class="pre">03</span></code>（DATA 4 字节）</p></td>
+<td><p>永远在切换波特率，后续全部收不到</p></td>
+</tr>
+<tr class="row-odd"><td><p>锁定后，每 500 ms</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">03</span> <span class="pre">53</span> <span class="pre">03</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">03</span> <span class="pre">&lt;最大&gt;&lt;最小&gt;&lt;配置&gt;</span> <span class="pre">FCS</span> <span class="pre">03</span></code>（DATA 3 字节）</p></td>
+<td><p>永远不会开始 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 轮询</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">50-03</span></code> 应答后，每 500 ms</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">02</span> <span class="pre">52</span> <span class="pre">03</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">02</span> <span class="pre">&lt;最大&gt;&lt;最小&gt;</span> <span class="pre">FCS</span> <span class="pre">03</span></code>（DATA 2 或 4 字节，长度决定速度位宽 B/W）</p></td>
+<td><p>速度范围反复请求，APP 不显示速度区间</p></td>
+</tr>
+<tr class="row-odd"><td><p>APP 已连接，每 500 ms</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">51</span> <span class="pre">51</span> <span class="pre">03</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">51</span> <span class="pre">&lt;状态+数据&gt;</span> <span class="pre">FCS</span> <span class="pre">03</span></code>（DATA 1/2/13/14 字节）</p></td>
+<td><p>APP 无数据</p></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<div><p><strong>上表 4 条只覆盖「数据链路」</strong>：全部实现后 APP 能看到实时数据，但<strong>不等于 APP 的启动 / 暂停 / 停止可用</strong>。</p>
+<ul class="simple">
+<li><p><strong>启动 / 暂停 / 停止</strong>走 <code class="docutils literal notranslate"><span class="pre">0x53</span></code> 组命令，器材<strong>必须回同码应答帧</strong>（例：收到 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">01</span> <span class="pre">…</span> <span class="pre">03</span></code> 要回 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">01</span> <span class="pre">&lt;倒计时&gt;</span> <span class="pre">FCS</span> <span class="pre">03</span></code>）。不回帧不会报错，但 APP 看到的状态只来自 <code class="docutils literal notranslate"><span class="pre">0x51</span></code>，界面就表现为&quot;点了没反应&quot;（见 6.4）。</p></li>
+<li><p><strong>蓝牙连接状态、蓝牙名称、MAC、SN、音频状态</strong>属于 <code class="docutils literal notranslate"><span class="pre">0x44</span></code> 组，是器材主动发起的独立查询指令，与上表无关（见 6.1）。</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="id5">
+<h3>0.3 六条必知约束<a class="headerlink" href="#id5" title="链接到此标题。">¶</a></h3>
+<ol class="arabic simple">
+<li><p><strong>先让 <code class="docutils literal notranslate"><span class="pre">50-00</span></code> 通</strong>：它是波特率锁定的唯一入口，其他命令都在它之后。</p></li>
+<li><p><strong>APP 没连 BLE 就收不到 <code class="docutils literal notranslate"><span class="pre">0x51</span></code></strong>：这是设计行为，不是故障，调试时先用手机连上。</p></li>
+<li><p><strong>两帧间隔 ≥10 ms</strong>：贴合过近会被模组当成同一段，整段校验失败被丢弃。</p></li>
+<li><p><strong>数据区可能出现 <code class="docutils literal notranslate"><span class="pre">0x02</span></code> / <code class="docutils literal notranslate"><span class="pre">0x03</span></code></strong>：必须按串口空闲间隔分段，<strong>不能扫到第一个 <code class="docutils literal notranslate"><span class="pre">0x03</span></code> 就截断</strong>（见 3.4）。</p></li>
+<li><p><strong>单帧 ≤40 字节</strong>；转发到 APP 只发不超过当前 MTU（默认 20 字节）的帧。</p></li>
+<li><p><strong>速度位宽由 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答长度决定</strong>：2 字节 → 速度 1 字节，4 字节 → 速度 2 字节；<code class="docutils literal notranslate"><span class="pre">53-02</span></code> 与 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 必须跟着一致。</p></li>
+</ol>
+</section>
+<section id="id6">
+<h3>0.4 器材侧最小状态机<a class="headerlink" href="#id6" title="链接到此标题。">¶</a></h3>
+<pre  class="mermaid">
+        stateDiagram-v2
+    state &quot;上电 / 等 50-00&quot; as WaitInfo
+    state &quot;回 50-00（锁定波特率）&quot; as ReplyInfo
+    state &quot;等 50-03，回坡度参数&quot; as ReplyIncline
+    state &quot;等 50-02，回速度参数&quot; as ReplySpeed
+    state &quot;周期回 0x51 状态&quot; as Polling
+
+    [*] --&gt; WaitInfo
+    WaitInfo --&gt; ReplyInfo: 9600 下解出 02 50 00 50 03
+    ReplyInfo --&gt; ReplyIncline: 回复 4/6 字节
+    ReplyIncline --&gt; ReplySpeed: 回复 3 字节（此后解锁 0x51）
+    ReplySpeed --&gt; Polling: 回复 2/4 字节
+    Polling --&gt; Polling: 每 500 ms 回一次状态
+    WaitInfo --&gt; WaitInfo: 每 500 ms 收到一次 50-00
+    </pre></section>
+</section>
+<hr class="docutils" />
+<section id="id7">
+<h2>1. 术语、数值约定与量纲<a class="headerlink" href="#id7" title="链接到此标题。">¶</a></h2>
+<section id="id8">
+<h3>1.1 名词<a class="headerlink" href="#id8" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>名词</p></th>
+<th class="head"><p>含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>下行</p></td>
+<td><p>模组 → 器材</p></td>
+</tr>
+<tr class="row-odd"><td><p>上行</p></td>
+<td><p>器材 → 模组</p></td>
+</tr>
+<tr class="row-even"><td><p>段</p></td>
+<td><p>模组串口一次中断收到的字节块（由空闲间隔或 FIFO 溢出切分）</p></td>
+</tr>
+<tr class="row-odd"><td><p>帧</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x02</span> <span class="pre">…</span> <span class="pre">0x03</span></code> 的完整协议包，一帧 = 一段或若干段</p></td>
+</tr>
+<tr class="row-even"><td><p>CMD / SCMD</p></td>
+<td><p>命令码 / 子命令码；单字节命令无 SCMD</p></td>
+</tr>
+<tr class="row-odd"><td><p>握手</p></td>
+<td><p>上电后 <code class="docutils literal notranslate"><span class="pre">50-00</span></code> → <code class="docutils literal notranslate"><span class="pre">50-03</span></code> → <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 的参数协商过程</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id9">
+<h3>1.2 数值约定<a class="headerlink" href="#id9" title="链接到此标题。">¶</a></h3>
+<ul class="simple">
+<li><p>多字节数值一律<strong>小端</strong>（低字节在前），除非单独说明。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">B</span></code> = 1 字节无符号，<code class="docutils literal notranslate"><span class="pre">W</span></code> = 2 字节无符号（小端）。</p></li>
+<li><p>&quot;无数据&quot;填 <code class="docutils literal notranslate"><span class="pre">0</span></code>（如心率、步数），不要用 <code class="docutils literal notranslate"><span class="pre">0xFF</span></code> 之类的约定值。</p></li>
+<li><p>数组下标 <code class="docutils literal notranslate"><span class="pre">DATA[n]</span></code> 从数据区第一个字节开始计（不含 <code class="docutils literal notranslate"><span class="pre">0x02</span></code>、CMD、SCMD）。</p></li>
+</ul>
+</section>
+<section id="id10">
+<h3>1.3 量纲总表<a class="headerlink" href="#id10" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>量</p></th>
+<th class="head"><p>出现位置</p></th>
+<th class="head"><p>线上单位</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>速度</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答</p></td>
+<td><p><strong>0.1 km/h</strong>（英制 0.1 mph）</p></td>
+<td><p>先最大、后最小；长度决定全协议速度位宽</p></td>
+</tr>
+<tr class="row-odd"><td><p>速度</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">51</span></code> 13 字节帧 <code class="docutils literal notranslate"><span class="pre">DATA[1]</span></code></p></td>
+<td><p><strong>0.1 km/h</strong>（英制 0.1 mph）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答 2 字节时使用</p></td>
+</tr>
+<tr class="row-even"><td><p>速度</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">51</span></code> 14 字节帧 <code class="docutils literal notranslate"><span class="pre">DATA[1..2]</span></code></p></td>
+<td><p><strong>0.1 km/h</strong>（英制 0.1 mph）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答 4 字节时使用</p></td>
+</tr>
+<tr class="row-odd"><td><p>速度</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">53-02</span></code> 下发 <code class="docutils literal notranslate"><span class="pre">DATA[0]</span></code> / 应答 <code class="docutils literal notranslate"><span class="pre">DATA[0]</span></code></p></td>
+<td><p><strong>0.1 km/h</strong>（英制 0.1 mph）</p></td>
+<td><p>B 或 W，跟随 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答长度（见 1.3）</p></td>
+</tr>
+<tr class="row-even"><td><p>坡度</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">50-03</span></code> / <code class="docutils literal notranslate"><span class="pre">51</span></code> / <code class="docutils literal notranslate"><span class="pre">53-02</span></code></p></td>
+<td><p><strong>1 %</strong>，<strong>有符号</strong>（int8）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">50-03</span></code> 先最大、后最小；可为负（下坡）</p></td>
+</tr>
+<tr class="row-odd"><td><p>时间</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">51</span></code></p></td>
+<td><p><strong>s</strong></p></td>
+<td><p>W</p></td>
+</tr>
+<tr class="row-even"><td><p>距离</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">51</span></code></p></td>
+<td><p>见 6.3.5</p></td>
+<td><p>带 <code class="docutils literal notranslate"><span class="pre">bit15</span></code> 分辨率标志</p></td>
+</tr>
+<tr class="row-odd"><td><p>热量</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">51</span></code></p></td>
+<td><p><strong>0.1 kcal</strong></p></td>
+<td><p>W</p></td>
+</tr>
+<tr class="row-even"><td><p>步数</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">51</span></code></p></td>
+<td><p>步</p></td>
+<td><p>W</p></td>
+</tr>
+<tr class="row-odd"><td><p>心率</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">51</span></code></p></td>
+<td><p>次/分</p></td>
+<td><p>B，无数据填 0</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>模组内部</strong>统一换算成 FTMS 数值（速度 0.01 km/h、坡度 0.1 %、距离 1 m、热量 1 kcal），器材无需感知。</p>
+<p><code class="docutils literal notranslate"><span class="pre">bit0</span></code>（<code class="docutils literal notranslate"><span class="pre">50-03</span></code> 的 <code class="docutils literal notranslate"><span class="pre">DATA[2]</span></code>）决定全局单位，切换后按下面 2×2 解释：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">bit0</span></code></p></th>
+<th class="head"><p>速度单位</p></th>
+<th class="head"><p>距离单位（<code class="docutils literal notranslate"><span class="pre">bit15=0</span></code>）</p></th>
+<th class="head"><p>距离单位（<code class="docutils literal notranslate"><span class="pre">bit15=1</span></code>）</p></th>
+<th class="head"><p>模组换算</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0（公制）</p></td>
+<td><p>0.1 km/h</p></td>
+<td><p>1 m / 单位</p></td>
+<td><p>10 m / 单位</p></td>
+<td><p>×10 → 0.01 km/h</p></td>
+</tr>
+<tr class="row-odd"><td><p>1（英制）</p></td>
+<td><p>0.1 mph</p></td>
+<td><p>1.61 m / 单位</p></td>
+<td><p>16.1 m / 单位</p></td>
+<td><p>×1.61 → 0.01 km/h</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>速度位宽（单字节 / 双字节）</strong></p>
+<p>速度字段有两种位宽，二者<strong>不能混用</strong>，位宽<strong>由 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答的 DATA 长度决定</strong>：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答长度</p></th>
+<th class="head"><p>速度位宽</p></th>
+<th class="head"><p>取值范围</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">53-02</span></code> 帧长</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2 字节（<code class="docutils literal notranslate"><span class="pre">[最大</span> <span class="pre">B][最小</span> <span class="pre">B]</span></code>）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">B</span></code>（1 字节）</p></td>
+<td><p>0 ~ 25.5 km/h（或 mph）</p></td>
+<td><p>2（速度 1 + 坡度 1）</p></td>
+</tr>
+<tr class="row-odd"><td><p>4 字节（<code class="docutils literal notranslate"><span class="pre">[最大</span> <span class="pre">W][最小</span> <span class="pre">W]</span></code>）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">W</span></code>（2 字节，小端）</p></td>
+<td><p>0 ~ 6553.5 km/h（或 mph）</p></td>
+<td><p>3（速度 2 + 坡度 1）</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>器材在 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 里用几位宽上报最大/最小速度，模组就在 <code class="docutils literal notranslate"><span class="pre">53-02</span></code> 里用同样的位宽下发速度，<strong>器材必须一致</strong>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">50-02</span></code> <strong>可在运行期随时主动上报</strong>（如跑步机折叠切换），模组会刷新速度范围并同步切换 <code class="docutils literal notranslate"><span class="pre">53-02</span></code> 的位宽（见 6.2.2）。</p></li>
+<li><p>需要支持最高速度 &gt; 25.5 km/h（或 25.5 mph）时，用 4 字节应答 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 即可切到 <code class="docutils literal notranslate"><span class="pre">W</span></code>；<code class="docutils literal notranslate"><span class="pre">0x51</span></code> 同步改用 14 字节（见 6.3.5）。- <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 状态帧的位宽虽然由帧长（13 / 14）自动识别，但<strong>建议与 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 保持一致</strong>，避免同一链路出现两种位宽。</p></li>
+<li><p>只改一处会造成收发位宽不一致、整帧解析错位。</p></li>
+</ul>
+</section>
+<section id="id11">
+<h3>1.4 阅读路径<a class="headerlink" href="#id11" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>角色</p></th>
+<th class="head"><p>必读</p></th>
+<th class="head"><p>可跳过</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>器材 MCU 开发</p></td>
+<td><p>0、1、2、3、4、6、7、附录 D</p></td>
+<td><p>附录 B、C</p></td>
+</tr>
+<tr class="row-odd"><td><p>APP 开发</p></td>
+<td><p>1、5、6.3、7</p></td>
+<td><p>2、4、附录 A/B</p></td>
+</tr>
+<tr class="row-even"><td><p>测试 / 联调</p></td>
+<td><p>0、3.5、4、6、附录 D</p></td>
+<td><p>附录 C</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<hr class="docutils" />
+<section id="id12">
+<h2>2. 物理层与硬件<a class="headerlink" href="#id12" title="链接到此标题。">¶</a></h2>
+<section id="id13">
+<h3>2.1 串口参数<a class="headerlink" href="#id13" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项目</p></th>
+<th class="head"><p>值</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>数据位</p></td>
+<td><p>8</p></td>
+</tr>
+<tr class="row-odd"><td><p>校验位</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>停止位</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>流控</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>建议波特率</p></td>
+<td><p><strong>9600</strong></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>模组上电会按 2.3 的列表自动扫描（4096 ~ 115200），<strong>协议不强制固定某一档</strong>；上表的 9600 是推荐值，也是联调与量产默认值。</p></li>
+<li><p>实际通信速率以模组锁定成功的那一档为准。器材固定 9600 时，上电约 1.5 s 完成锁定。</p></li>
+<li><p>模组仅发送侧配置停止位，接收侧没有停止位配置项，按常规方式采样；器材按 8N1 配置即可正常互通。</p></li>
+</ul>
+</section>
+<section id="id14">
+<h3>2.2 型号与电平<a class="headerlink" href="#id14" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>模组型号</p></th>
+<th class="head"><p>串口电平</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>SDC-LE-05</p></td>
+<td><p>TTL 3.3 V，器材侧 TX 电平须为 3.3 V，不可直接接 5 V</p></td>
+</tr>
+<tr class="row-odd"><td><p>SDC-LE-02HS</p></td>
+<td><p>3.3~5 V 兼容，可直接与 3.3 V 或 5 V 的器材 MCU 连接</p></td>
+</tr>
+<tr class="row-even"><td><p>SDC-LE-02HD</p></td>
+<td><p>3.3~5 V 兼容，可直接与 3.3 V 或 5 V 的器材 MCU 连接</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>协议帧格式、命令与时序在三款型号上完全一致，仅电平范围不同。</p></li>
+<li><p>5 V 器材接 SDC-LE-05 时需加电平转换。</p></li>
+<li><p>电源与电平是两套指标，供电电压按各自规格书执行。</p></li>
+</ul>
+</section>
+<section id="id15">
+<h3>2.3 波特率自适应<a class="headerlink" href="#id15" title="链接到此标题。">¶</a></h3>
+<p>上电后模组按固定列表逐个尝试波特率，并在每个波特率下发送「获取设备信息」<code class="docutils literal notranslate"><span class="pre">50-00</span></code>：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">4096</span><span class="p">,</span> <span class="mi">4800</span><span class="p">,</span> <span class="mi">9600</span><span class="p">,</span> <span class="mi">14400</span><span class="p">,</span> <span class="mi">19200</span><span class="p">,</span> <span class="mi">38400</span><span class="p">,</span> <span class="mi">57600</span><span class="p">,</span> <span class="mi">115200</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>每 500 ms 切换一次，一圈约 4 s；未锁定则一直循环。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">4096</span></code> 是真实配置值（非常规波特率），不是笔误；器材不应答属正常现象。</p></li>
+</ul>
+<p><strong>上电时间轴（器材固定 9600 时）</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>t = 0        上电，初始化
+t ≈ 0.5 s    发 02 50 00 50 03（此时工作在 4096）
+t ≈ 1.0 s    切 4800，再发一次
+t ≈ 1.5 s    切 9600，再发一次   ← 器材在这里第一次解出请求
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>器材回复 <code class="docutils literal notranslate"><span class="pre">50-00</span></code> 后模组立即锁定当前波特率，停止扫描。</p></li>
+<li><p>锁定后<strong>不再切换波特率</strong>，也不会再下发 <code class="docutils literal notranslate"><span class="pre">50-00</span></code>。</p></li>
+<li><p>锁定后约 0.5~1.0 s 发出第一条 <code class="docutils literal notranslate"><span class="pre">50-03</span></code>；此后每 500 ms 发一条 <code class="docutils literal notranslate"><span class="pre">0x51</span></code>（需 APP 已连接）并继续请求 <code class="docutils literal notranslate"><span class="pre">50-02</span></code>。</p></li>
+<li><p>握手只在<strong>模组上电</strong>时进行一次。器材 MCU 单独复位不会被察觉，需自行恢复已协商的单位、坡度与速度范围，或让模组一起复位。</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="id16">
+<h2>3. 帧格式与解析<a class="headerlink" href="#id16" title="链接到此标题。">¶</a></h2>
+<section id="id17">
+<h3>3.1 帧结构<a class="headerlink" href="#id17" title="链接到此标题。">¶</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">+------+--------+--------+------+----------+------+------+</span>
+<span class="o">|</span> <span class="mh">0x02</span> <span class="o">|</span> <span class="n">CMD</span>    <span class="o">|</span> <span class="p">[</span><span class="n">SCMD</span><span class="p">]</span> <span class="o">|</span> <span class="n">DATA</span> <span class="o">|</span>   <span class="n">FCS</span>    <span class="o">|</span> <span class="mh">0x03</span> <span class="o">|</span>      <span class="o">|</span>
+<span class="o">+------+--------+--------+------+----------+------+------+</span>
+  <span class="n">帧头</span>   <span class="n">命令码</span>   <span class="n">子命令</span>   <span class="n">数据</span>   <span class="mi">1</span> <span class="n">字节校验</span>  <span class="n">帧尾</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>字段</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x02</span></code></p></td>
+<td><p>起始码（STX），固定</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CMD</span></code></p></td>
+<td><p>命令码，1 字节</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SCMD</span></code></p></td>
+<td><p>子命令码，1 字节，仅双字节命令存在</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DATA</span></code></p></td>
+<td><p>数据区，0~N 字节，多字节数值小端</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FCS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CMD</span></code>、<code class="docutils literal notranslate"><span class="pre">SCMD</span></code>、<code class="docutils literal notranslate"><span class="pre">DATA</span></code> 全部字节逐字节异或（不含 <code class="docutils literal notranslate"><span class="pre">0x02</span></code>、不含 <code class="docutils literal notranslate"><span class="pre">0x03</span></code>）</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x03</span></code></p></td>
+<td><p>结束码（ETX），固定</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id18">
+<h3>3.2 校验算法<a class="headerlink" href="#id18" title="链接到此标题。">¶</a></h3>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="nf">fcs_calc</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">fcs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">len</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="n">fcs</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">fcs</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="c1">// 传入 CMD 起始位置，长度 = 帧长 - 3（去掉 0x02、FCS、0x03 三个字节）</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>4 字节帧（无数据）的 FCS 就是 <code class="docutils literal notranslate"><span class="pre">CMD</span> <span class="pre">^</span> <span class="pre">SCMD</span></code>。</p></li>
+<li><p>FCS 只有 1 字节 XOR，能发现绝大多数偶发误码，但不保证检错能力；器材侧建议丢弃校验失败的帧并重发自己的应答。</p></li>
+</ul>
+</section>
+<section id="id19">
+<h3>3.3 长度与容量限制<a class="headerlink" href="#id19" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项目</p></th>
+<th class="head"><p>限制</p></th>
+<th class="head"><p>超出时行为</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>最小有效帧</p></td>
+<td><p>4 字节（<code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">CMD</span> <span class="pre">FCS</span> <span class="pre">03</span></code>）</p></td>
+<td><p>丢弃</p></td>
+</tr>
+<tr class="row-odd"><td><p>单段接收</p></td>
+<td><p>40 字节</p></td>
+<td><p>本段超出部分被<strong>截断丢弃</strong>，不会补到下一段</p></td>
+</tr>
+<tr class="row-even"><td><p>模组组帧</p></td>
+<td><p>40 字节/帧</p></td>
+<td><p>数据区放不下时<strong>整帧不发送</strong>（不是截断）</p></td>
+</tr>
+<tr class="row-odd"><td><p>APP 经 <code class="docutils literal notranslate"><span class="pre">FFF2</span></code> 透传</p></td>
+<td><p>40 字节</p></td>
+<td><p>超出部分<strong>截断</strong>后下发</p></td>
+</tr>
+<tr class="row-even"><td><p>转发到 APP（<code class="docutils literal notranslate"><span class="pre">FFF1</span></code>）</p></td>
+<td><p>当前 BLE 单包上限（默认 20，MTU 协商后放大）</p></td>
+<td><p>该段<strong>不转发</strong>，但串口仍正常解析</p></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<div><p><strong>注意两种&quot;超限&quot;不一样</strong>：模组自己组帧时超限是<strong>整帧丢弃</strong>；<code class="docutils literal notranslate"><span class="pre">FFF2</span></code> 由 APP 直接写原始字节时是<strong>截断</strong>。</p>
+</div></blockquote>
+</section>
+<section id="x02-0x03">
+<h3>3.4 数据区允许出现 <code class="docutils literal notranslate"><span class="pre">0x02</span></code> / <code class="docutils literal notranslate"><span class="pre">0x03</span></code><a class="headerlink" href="#x02-0x03" title="链接到此标题。">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">53-9F</span></code> 的 RGB 值、24 位里程，以及任何用户输入都可能命中 <code class="docutils literal notranslate"><span class="pre">0x02</span></code> 或 <code class="docutils literal notranslate"><span class="pre">0x03</span></code>。因此：</p>
+<ul class="simple">
+<li><p><strong>帧边界由串口空闲间隔决定</strong>：模组把一次空闲超时（或接收 FIFO 溢出）之前的所有字节当作一个&quot;段&quot;。</p></li>
+<li><p>解析时只检查<strong>段的第一个字节是否为 <code class="docutils literal notranslate"><span class="pre">0x02</span></code>、最后一个字节是否为 <code class="docutils literal notranslate"><span class="pre">0x03</span></code></strong>，再用 FCS 复核。</p></li>
+<li><p><strong>禁止</strong>采用&quot;从 <code class="docutils literal notranslate"><span class="pre">0x02</span></code> 开始、遇到第一个 <code class="docutils literal notranslate"><span class="pre">0x03</span></code> 就截断&quot;的实现方式，否则数据区内含 <code class="docutils literal notranslate"><span class="pre">0x03</span></code> 的帧会被解析错位。</p></li>
+<li><p>器材侧接收模组下发的帧同理：按空闲分段后校验首尾字节。</p></li>
+</ul>
+</section>
+<section id="id20">
+<h3>3.5 错误处理<a class="headerlink" href="#id20" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>情形</p></th>
+<th class="head"><p>模组行为</p></th>
+<th class="head"><p>器材应做的</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>段长 &lt; 4</p></td>
+<td><p>丢弃</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p>首字节 ≠ <code class="docutils literal notranslate"><span class="pre">0x02</span></code></p></td>
+<td><p>丢弃</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-even"><td><p>末字节 ≠ <code class="docutils literal notranslate"><span class="pre">0x03</span></code></p></td>
+<td><p>丢弃</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p>FCS 不匹配</p></td>
+<td><p>丢弃</p></td>
+<td><p>按需重发自己的应答</p></td>
+</tr>
+<tr class="row-even"><td><p>CMD/SCMD 未定义</p></td>
+<td><p>静默丢弃，<strong>不回错误帧</strong></p></td>
+<td><p>不要依赖错误应答做重传</p></td>
+</tr>
+<tr class="row-odd"><td><p>已知命令但 DATA 长度不符</p></td>
+<td><p>丢弃该帧数据；<strong><code class="docutils literal notranslate"><span class="pre">0x51</span></code> 例外</strong>：会先更新 <code class="docutils literal notranslate"><span class="pre">DATA[0]</span></code> 状态字节再丢弃，状态与数据可能短暂不一致</p></td>
+<td><p>严格按第 6 章长度回复</p></td>
+</tr>
+<tr class="row-even"><td><p>属于附录 C 的未启用命令</p></td>
+<td><p>丢弃</p></td>
+<td><p>不要使用</p></td>
+</tr>
+<tr class="row-odd"><td><p>器材回的 <code class="docutils literal notranslate"><span class="pre">0x53</span></code> 应答</p></td>
+<td><p>-</p></td>
+<td><p>仍须按 6.4 回帧</p></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<div><p>上述&quot;丢弃&quot;只影响协议处理；<code class="docutils literal notranslate"><span class="pre">FFF1</span></code> 的转发发生在校验之前（见附录 B），所以<strong>校验失败的段仍会送到 APP</strong>。</p>
+</div></blockquote>
+</section>
+<section id="id21">
+<h3>3.6 示例帧<a class="headerlink" href="#id21" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>含义</p></th>
+<th class="head"><p>报文</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>模组 → 器材：获取设备信息</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">00</span> <span class="pre">50</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>器材 → 模组：设备信息，厂商码 0x1234、机型码 0x5678</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">00</span> <span class="pre">34</span> <span class="pre">12</span> <span class="pre">78</span> <span class="pre">56</span> <span class="pre">58</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>模组 → 器材：获取坡度参数</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">03</span> <span class="pre">53</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>模组 → 器材：获取速度参数</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">02</span> <span class="pre">52</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>模组 → 器材：获取设备状态</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">51</span> <span class="pre">51</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>器材 → 模组：运行中 5.2 km/h、坡度 3、1181 s、1057 m、74.7 kcal、步数 0、心率 0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">51</span> <span class="pre">03</span> <span class="pre">34</span> <span class="pre">03</span> <span class="pre">9D</span> <span class="pre">04</span> <span class="pre">21</span> <span class="pre">04</span> <span class="pre">EB</span> <span class="pre">02</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">30</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>模组 → 器材：启动（8 字节预留填 0）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">01</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">52</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>器材 → 模组：启动应答，5 s 倒计时</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">01</span> <span class="pre">05</span> <span class="pre">57</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>模组 → 器材：设置 6.0 km/h、坡度 5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">02</span> <span class="pre">3C</span> <span class="pre">05</span> <span class="pre">68</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>器材 → 模组：设置应答，回目标值 6.0 km/h、坡度 5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">02</span> <span class="pre">3C</span> <span class="pre">05</span> <span class="pre">68</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>模组 → 器材：停止</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">03</span> <span class="pre">50</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>模组 → 器材：恢复运动</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">09</span> <span class="pre">5A</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>器材 → 模组：恢复运动应答（无数据）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">09</span> <span class="pre">5A</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>模组 → 器材：暂停</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">0A</span> <span class="pre">59</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>器材 → 模组：请求模组重启</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">60</span> <span class="pre">0A</span> <span class="pre">6A</span> <span class="pre">03</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<hr class="docutils" />
+<section id="id22">
+<h2>4. 模组调度与时序<a class="headerlink" href="#id22" title="链接到此标题。">¶</a></h2>
+<section id="id23">
+<h3>4.1 调度节拍<a class="headerlink" href="#id23" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>任务</p></th>
+<th class="head"><p>周期</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>波特率扫描</p></td>
+<td><p>500 ms</p></td>
+<td><p>未锁定时，每 500 ms 换波特率发 <code class="docutils literal notranslate"><span class="pre">50-00</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>参数获取</p></td>
+<td><p>500 ms</p></td>
+<td><p>锁定后先发 <code class="docutils literal notranslate"><span class="pre">50-03</span></code>，未应答则每 500 ms 重发；收到应答后再发 <code class="docutils literal notranslate"><span class="pre">50-02</span></code>，同样重发至应答</p></td>
+</tr>
+<tr class="row-even"><td><p>状态轮询 <code class="docutils literal notranslate"><span class="pre">0x51</span></code></p></td>
+<td><p>500 ms</p></td>
+<td><p><strong><code class="docutils literal notranslate"><span class="pre">50-03</span></code> 应答后即解锁，最迟 500 ms 内开始</strong>（此时 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 可能仍在重发），且仅当 APP（BLE）已连接时才发</p></td>
+</tr>
+<tr class="row-odd"><td><p>发送</p></td>
+<td><p>每 100 ms 取 1 帧</p></td>
+<td><p>发送队列 15 帧深，队列满时最早的帧被覆盖</p></td>
+</tr>
+<tr class="row-even"><td><p>接收解析</p></td>
+<td><p>每 50 ms 取 1 段</p></td>
+<td><p>接收队列 5 段深，每拍只解析 1 段 → 等效上限 <strong>20 段/秒</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>转发 APP</p></td>
+<td><p>随解析</p></td>
+<td><p>段长 ≤ 当前 MTU 且已连接才转发</p></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<div><p>器材侧最关键的应答是 <code class="docutils literal notranslate"><span class="pre">50-00</span></code>（定位波特率）与 <code class="docutils literal notranslate"><span class="pre">50-03</span></code>（解锁状态轮询）。</p>
+</div></blockquote>
+<blockquote>
+<div><p>缺 <code class="docutils literal notranslate"><span class="pre">50-00</span></code>：模组一直扫描；缺 <code class="docutils literal notranslate"><span class="pre">50-03</span></code>：永远不会发 <code class="docutils literal notranslate"><span class="pre">0x51</span></code>；缺 <code class="docutils literal notranslate"><span class="pre">50-02</span></code>：速度范围被反复请求，轮询不受影响。</p>
+</div></blockquote>
+</section>
+<section id="id24">
+<h3>4.2 上电握手时序<a class="headerlink" href="#id24" title="链接到此标题。">¶</a></h3>
+<pre  class="mermaid">
+        sequenceDiagram
+    autonumber
+    participant M as 模组
+    participant E as 器材 MCU
+
+    Note over M: 上电初始化 ≈0.5 s
+    M-&gt;&gt;E: 02 50 00 50 03（4096 bps）
+    M-&gt;&gt;E: 02 50 00 50 03（4800 bps）
+    M-&gt;&gt;E: 02 50 00 50 03（9600 bps）
+    E-&gt;&gt;M: 02 50 00 34 12 78 56 58 03
+    Note over M: 锁定 9600，停止扫描
+    M-&gt;&gt;E: 02 50 03 53 03（0.5~1 s 后）
+    E-&gt;&gt;M: 02 50 03 0F 00 00 5C 03
+    Note over M: 0x51 轮询自此解锁
+    par 状态轮询（需 APP 已连接）
+        loop 每 500 ms
+            M-&gt;&gt;E: 02 51 51 03
+            E-&gt;&gt;M: 02 51 ... FCS 03
+        end
+    and 速度参数
+        M-&gt;&gt;E: 02 50 02 52 03
+        E-&gt;&gt;M: 02 50 02 78 0A 20 03
+    end
+    </pre></section>
+<section id="id25">
+<h3>4.3 帧间隔要求<a class="headerlink" href="#id25" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>场景</p></th>
+<th class="head"><p>要求</p></th>
+<th class="head"><p>性质</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>单帧应答</p></td>
+<td><p>收到请求后 <strong>≥10 ms</strong> 再回复</p></td>
+<td><p>硬性下限</p></td>
+</tr>
+<tr class="row-odd"><td><p>连续多帧</p></td>
+<td><p>帧间隔 ≥10 ms，<strong>建议 ≥50 ms</strong>（与模组 50 ms 解析节拍对齐）</p></td>
+<td><p>建议</p></td>
+</tr>
+<tr class="row-even"><td><p>短突发（≤5 帧）</p></td>
+<td><p>突发结束后空闲 ≥250 ms</p></td>
+<td><p>建议</p></td>
+</tr>
+<tr class="row-odd"><td><p>单帧长度</p></td>
+<td><p>≤40 字节；转发到 APP 建议 ≤20 字节</p></td>
+<td><p>硬性 + 建议</p></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<div><p>9600 bps、8N1 下每字节约 1.04 ms，一个 40 字节帧在线上约占用 42 ms，请留出裕量。</p>
+</div></blockquote>
+<blockquote>
+<div><p>模组用空闲超时判定段的边界：两帧贴合过近会被当成同一段，首尾校验失败而<strong>整段丢弃</strong>。</p>
+</div></blockquote>
+<blockquote>
+<div><p>模组接收队列只有 5 段，且每 50 ms 只取 1 段。连续发送超过 5 段且间隔过密时，最早的段会被覆盖。</p>
+</div></blockquote>
+</section>
+<section id="id26">
+<h3>4.4 握手丢失行为对照<a class="headerlink" href="#id26" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>缺失的应答</p></th>
+<th class="head"><p>立即后果</p></th>
+<th class="head"><p>APP 侧表现</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">50-00</span></code></p></td>
+<td><p>持续扫描波特率，不发任何其他命令</p></td>
+<td><p>无连接数据</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">50-03</span></code></p></td>
+<td><p>不发 <code class="docutils literal notranslate"><span class="pre">0x51</span></code>，不请求 <code class="docutils literal notranslate"><span class="pre">50-02</span></code>，不主动上报 <code class="docutils literal notranslate"><span class="pre">44-C3</span></code></p></td>
+<td><p>无实时数据</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">50-02</span></code></p></td>
+<td><p>每 500 ms 重复请求速度参数</p></td>
+<td><p>无速度区间，其余数据正常</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x51</span></code></p></td>
+<td><p>模组不重试、不影响其他命令</p></td>
+<td><p>数据停在最后一帧</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<hr class="docutils" />
+<section id="id27">
+<h2>5. 命令总表<a class="headerlink" href="#id27" title="链接到此标题。">¶</a></h2>
+<blockquote>
+<div><p>少数命令码在两个方向上是同一格式（如 <code class="docutils literal notranslate"><span class="pre">44-C3</span></code>），方向由发起方决定。下表按<strong>发起方</strong>归类。</p>
+</div></blockquote>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>CMD</p></th>
+<th class="head"><p>SCMD</p></th>
+<th class="head"><p>名称</p></th>
+<th class="head"><p>发起方</p></th>
+<th class="head"><p>应答方</p></th>
+<th class="head"><p>请求 DATA</p></th>
+<th class="head"><p>应答 DATA</p></th>
+<th class="head"><p>详见</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x44</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0xC3</span></code></p></td>
+<td><p>查询 APP 连接状态</p></td>
+<td><p>器材</p></td>
+<td><p>模组</p></td>
+<td><p>无</p></td>
+<td><p>1 字节</p></td>
+<td><p>6.1.1</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x44</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0xC5</span></code></p></td>
+<td><p>查询 BLE 名称</p></td>
+<td><p>器材</p></td>
+<td><p>模组</p></td>
+<td><p>无</p></td>
+<td><p>ASCII 1~29</p></td>
+<td><p>6.1.2</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x44</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0xC6</span></code></p></td>
+<td><p>查询 BLE MAC</p></td>
+<td><p>器材</p></td>
+<td><p>模组</p></td>
+<td><p>无</p></td>
+<td><p>6 字节</p></td>
+<td><p>6.1.3</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x44</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0xC7</span></code></p></td>
+<td><p>修改 BLE 名称</p></td>
+<td><p>器材</p></td>
+<td><p>模组</p></td>
+<td><p>ASCII 1~29</p></td>
+<td><p>1 字节 <code class="docutils literal notranslate"><span class="pre">0x00</span></code></p></td>
+<td><p>6.1.4</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x44</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0xC8</span></code></p></td>
+<td><p>修改音频名称</p></td>
+<td><p>器材</p></td>
+<td><p>模组</p></td>
+<td><p>ASCII 1~29</p></td>
+<td><p>1 字节 <code class="docutils literal notranslate"><span class="pre">0x00</span></code></p></td>
+<td><p>6.1.5</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x44</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0xC9</span></code></p></td>
+<td><p>查询设备型号</p></td>
+<td><p>器材</p></td>
+<td><p>模组</p></td>
+<td><p>无</p></td>
+<td><p>ASCII</p></td>
+<td><p>6.1.6</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x44</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0xCA</span></code></p></td>
+<td><p>查询 SN</p></td>
+<td><p>器材</p></td>
+<td><p>模组</p></td>
+<td><p>无</p></td>
+<td><p>ASCII 17</p></td>
+<td><p>6.1.7</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x44</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0xCB</span></code></p></td>
+<td><p>查询音频状态</p></td>
+<td><p>器材</p></td>
+<td><p>模组</p></td>
+<td><p>无</p></td>
+<td><p>2 字节</p></td>
+<td><p>6.1.8</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x44</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0xD1</span></code></p></td>
+<td><p>查询音频名称</p></td>
+<td><p>器材</p></td>
+<td><p>模组</p></td>
+<td><p>无</p></td>
+<td><p>ASCII</p></td>
+<td><p>6.1.9</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x50</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x00</span></code></p></td>
+<td><p>获取设备信息</p></td>
+<td><p>模组</p></td>
+<td><p>器材</p></td>
+<td><p>无</p></td>
+<td><p>4 或 6 字节</p></td>
+<td><p>6.2.1</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x50</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x02</span></code></p></td>
+<td><p>获取速度参数</p></td>
+<td><p>模组</p></td>
+<td><p>器材</p></td>
+<td><p>无</p></td>
+<td><p>2 或 4 字节</p></td>
+<td><p>6.2.2</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x50</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x03</span></code></p></td>
+<td><p>获取坡度参数</p></td>
+<td><p>模组</p></td>
+<td><p>器材</p></td>
+<td><p>无</p></td>
+<td><p>3 字节</p></td>
+<td><p>6.2.3</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x51</span></code></p></td>
+<td><p>—</p></td>
+<td><p>获取设备状态 / 数据</p></td>
+<td><p>模组</p></td>
+<td><p>器材</p></td>
+<td><p>无</p></td>
+<td><p>1/2/13/14 字节</p></td>
+<td><p>6.3</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x53</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x01</span></code></p></td>
+<td><p>启动 / 就绪</p></td>
+<td><p>模组</p></td>
+<td><p>器材</p></td>
+<td><p>8 字节预留</p></td>
+<td><p>1 字节（倒计时）</p></td>
+<td><p>6.4.1</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x53</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x02</span></code></p></td>
+<td><p>设置速度与坡度</p></td>
+<td><p>模组</p></td>
+<td><p>器材</p></td>
+<td><p>2 或 3 字节</p></td>
+<td><p>2 或 3 字节（回<strong>目标值</strong>）</p></td>
+<td><p>6.4.2</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x53</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x03</span></code></p></td>
+<td><p>停止</p></td>
+<td><p>模组</p></td>
+<td><p>器材</p></td>
+<td><p>无</p></td>
+<td><p>无（回同码空帧）</p></td>
+<td><p>6.4.3</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x53</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x09</span></code></p></td>
+<td><p>恢复 / 开始运动</p></td>
+<td><p>模组</p></td>
+<td><p>器材</p></td>
+<td><p>无</p></td>
+<td><p>无（回同码空帧）</p></td>
+<td><p>6.4.4</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x53</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x0A</span></code></p></td>
+<td><p>暂停</p></td>
+<td><p>模组</p></td>
+<td><p>器材</p></td>
+<td><p>无</p></td>
+<td><p>无（回同码空帧）</p></td>
+<td><p>6.4.5</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x60</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x0A</span></code></p></td>
+<td><p>请求模组重启</p></td>
+<td><p>器材</p></td>
+<td><p>无</p></td>
+<td><p>无</p></td>
+<td><p>无</p></td>
+<td><p>6.5</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x62</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x01</span></code>~<code class="docutils literal notranslate"><span class="pre">0x04</span></code>、<code class="docutils literal notranslate"><span class="pre">0x0B</span></code>~<code class="docutils literal notranslate"><span class="pre">0x0C</span></code></p></td>
+<td><p>音频控制</p></td>
+<td><p>器材</p></td>
+<td><p>无</p></td>
+<td><p>无</p></td>
+<td><p>无</p></td>
+<td><p>6.6</p></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">0x53</span></code> 类命令<strong>不是单向广播</strong>：器材收到后必须用<strong>相同 CMD-SCMD</strong> 回一帧应答，FCS 按应答自身数据重算。</p>
+</div></blockquote>
+<blockquote>
+<div><p>当前固件在发出 <code class="docutils literal notranslate"><span class="pre">0x53</span></code> 后立即向 APP 回&quot;成功&quot;，不等待器材应答；因此<strong>不回帧不会报错</strong>，但 APP 显示的状态取决于 <code class="docutils literal notranslate"><span class="pre">0x51</span></code>，容易出现&quot;点了没反应&quot;。</p>
+</div></blockquote>
+</section>
+<hr class="docutils" />
+<section id="id28">
+<h2>6. 命令详解<a class="headerlink" href="#id28" title="链接到此标题。">¶</a></h2>
+<p>每条命令的卡片固定为：用途 / 方向 / 请求 / 应答 / 字段 / 异常 / 示例。
+数组下标 <code class="docutils literal notranslate"><span class="pre">DATA[n]</span></code> 从数据区第一个字节起算。</p>
+<section id="x44">
+<h3>6.1 <code class="docutils literal notranslate"><span class="pre">0x44</span></code> 信息服务（器材发起）<a class="headerlink" href="#x44" title="链接到此标题。">¶</a></h3>
+<p>本组命令的请求 DATA 必须为空（<code class="docutils literal notranslate"><span class="pre">44-C7</span></code>、<code class="docutils literal notranslate"><span class="pre">44-C8</span></code> 除外），否则模组静默丢弃。</p>
+<section id="c3-app">
+<h4>6.1.1 <code class="docutils literal notranslate"><span class="pre">44-C3</span></code> 查询 APP 连接状态<a class="headerlink" href="#c3-app" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>器材 → 模组，模组应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>1 字节：<code class="docutils literal notranslate"><span class="pre">0x00</span></code> = 未连接，<code class="docutils literal notranslate"><span class="pre">0x01</span></code> = 已连接</p></td>
+</tr>
+<tr class="row-odd"><td><p>判定依据</p></td>
+<td><p>APP 已连接或已配对均视为已连接</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 44 C3 87 03
+应答：02 44 C3 01 86 03      // APP 已连接
+应答：02 44 C3 00 87 03      // APP 未连接
+</pre></div>
+</div>
+<p><strong>主动上报</strong>：APP 连接 / 断开时模组会主动发一次同格式帧，器材需能异步接收：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>APP 连上：02 44 C3 01 86 03
+APP 断开：02 44 C3 00 87 03
+</pre></div>
+</div>
+<p>该主动上报与 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 轮询<strong>同时解锁</strong>（即 <code class="docutils literal notranslate"><span class="pre">50-03</span></code> 应答之后才可能收到）。</p>
+</section>
+<section id="c5-ble">
+<h4>6.1.2 <code class="docutils literal notranslate"><span class="pre">44-C5</span></code> 查询 BLE 名称<a class="headerlink" href="#c5-ble" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>器材 → 模组，模组应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>ASCII 字符串，长度 = 实际字符数（不含结束符），最多 29 字节</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 44 C5 81 03
+应答：02 44 C5 47 59 4D 2D 44 35 45 36 FD 03   // &quot;GYM-D5E6&quot;
+</pre></div>
+</div>
+<p>出厂默认名称为「前缀-XXXX」：前缀由模组出厂配置决定，<code class="docutils literal notranslate"><span class="pre">XXXX</span></code> 为 <code class="docutils literal notranslate"><span class="pre">44-C6</span></code> 应答中 <code class="docutils literal notranslate"><span class="pre">DATA[4]</span></code>、<code class="docutils literal notranslate"><span class="pre">DATA[5]</span></code> 的十六进制大写；经 <code class="docutils literal notranslate"><span class="pre">44-C7</span></code> 修改后返回设定值。</p>
+</section>
+<section id="c6-ble-mac">
+<h4>6.1.3 <code class="docutils literal notranslate"><span class="pre">44-C6</span></code> 查询 BLE MAC<a class="headerlink" href="#c6-ble-mac" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>器材 → 模组，模组应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>6 字节 BD_ADDR，<code class="docutils literal notranslate"><span class="pre">DATA[0]</span></code> 为首字节，顺序与手机扫描到的 MAC 显示一致</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 44 C6 82 03
+应答：02 44 C6 A1 A2 B3 C4 D5 E6 C5 03
+</pre></div>
+</div>
+<p>上例对应手机扫描到的 MAC 为 <code class="docutils literal notranslate"><span class="pre">A1:A2:B3:C4:D5:E6</span></code>。</p>
+</section>
+<section id="c7-ble">
+<h4>6.1.4 <code class="docutils literal notranslate"><span class="pre">44-C7</span></code> 修改 BLE 名称<a class="headerlink" href="#c7-ble" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>器材 → 模组，模组应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p><strong>1~29 字节</strong> ASCII，即新名称</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>1 字节 <code class="docutils literal notranslate"><span class="pre">0x00</span></code> 表示成功</p></td>
+</tr>
+<tr class="row-odd"><td><p>异常</p></td>
+<td><p>DATA 为 0 字节或 <strong>≥30 字节</strong>时整帧丢弃：不应答、不截断</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 44 C7 47 59 4D 2D 44 35 45 36 FF 03   // 设为 &quot;GYM-D5E6&quot;
+应答：02 44 C7 00 83 03
+</pre></div>
+</div>
+<p>写入后立即生效并刷新 BLE 广播，无需重启。名称长度受 BLE 广播包容量限制，建议不超过 20 字节。</p>
+</section>
+<section id="c8">
+<h4>6.1.5 <code class="docutils literal notranslate"><span class="pre">44-C8</span></code> 修改音频（经典蓝牙）名称<a class="headerlink" href="#c8" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>器材 → 模组，模组应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p><strong>1~29 字节</strong> ASCII</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>1 字节 <code class="docutils literal notranslate"><span class="pre">0x00</span></code> 表示成功</p></td>
+</tr>
+<tr class="row-odd"><td><p>异常</p></td>
+<td><p>DATA 为 0 字节或 ≥30 字节时整帧丢弃：不应答、不截断</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 44 C8 47 59 4D 2D 44 35 45 36 5F 41 75 64 69 6F F9 03
+应答：02 44 C8 00 8C 03
+</pre></div>
+</div>
+<p>写入后立即生效并更新音频侧名称，无需重启。</p>
+</section>
+<section id="c9">
+<h4>6.1.6 <code class="docutils literal notranslate"><span class="pre">44-C9</span></code> 查询设备型号<a class="headerlink" href="#c9" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>器材 → 模组，模组应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>ASCII，为模组硬件型号固定值</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 44 C9 8D 03
+应答：02 44 C9 53 44 43 2D 4C 45 2D 30 35 D5 03   // &quot;SDC-LE-05&quot;
+</pre></div>
+</div>
+</section>
+<section id="ca-sn">
+<h4>6.1.7 <code class="docutils literal notranslate"><span class="pre">44-CA</span></code> 查询 SN<a class="headerlink" href="#ca-sn" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>器材 → 模组，模组应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>ASCII，<strong>固定 17 字符</strong></p></td>
+</tr>
+</tbody>
+</table>
+<p>SN 由模组出厂参数生成，与器材无关：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>偏移</p></th>
+<th class="head"><p>长度</p></th>
+<th class="head"><p>含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0~1</p></td>
+<td><p>2</p></td>
+<td><p>品类码（<code class="docutils literal notranslate"><span class="pre">RM</span></code> = 跑步机，<code class="docutils literal notranslate"><span class="pre">IN</span></code> = 健身车）</p></td>
+</tr>
+<tr class="row-odd"><td><p>2~7</p></td>
+<td><p>6</p></td>
+<td><p>厂家编码，未配置时全为 <code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>8~9</p></td>
+<td><p>2</p></td>
+<td><p>生产年份（两位）</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>1</p></td>
+<td><p>生产月份（1~9 为数字，10~12 为 <code class="docutils literal notranslate"><span class="pre">A</span></code>~<code class="docutils literal notranslate"><span class="pre">C</span></code>）</p></td>
+</tr>
+<tr class="row-even"><td><p>11~16</p></td>
+<td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">44-C6</span></code> 应答中 <code class="docutils literal notranslate"><span class="pre">DATA[3]</span></code>、<code class="docutils literal notranslate"><span class="pre">DATA[4]</span></code>、<code class="docutils literal notranslate"><span class="pre">DATA[5]</span></code> 依次转十六进制大写</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 44 CA 8E 03
+应答：02 44 CA 52 4D 30 30 30 30 30 30 32 35 41 43 34 44 35 45 36 A2 03
+      // &quot;RM00000025AC4D5E6&quot;（17 字符，与上例 MAC 对应）
+</pre></div>
+</div>
+</section>
+<section id="cb">
+<h4>6.1.8 <code class="docutils literal notranslate"><span class="pre">44-CB</span></code> 查询音频状态<a class="headerlink" href="#cb" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>器材 → 模组，模组应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>2 字节：<code class="docutils literal notranslate"><span class="pre">[连接状态][播放状态]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>字节</p></th>
+<th class="head"><p>取值</p></th>
+<th class="head"><p>含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DATA[0]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x00</span></code></p></td>
+<td><p>音频未连接</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DATA[0]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x01</span></code></p></td>
+<td><p>音频已连接</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DATA[1]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x00</span></code></p></td>
+<td><p>未播放</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DATA[1]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x01</span></code></p></td>
+<td><p>正在播放</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 44 CB 8F 03
+应答：02 44 CB 01 01 8F 03      // 已连接且正在播放
+</pre></div>
+</div>
+</section>
+<section id="d1">
+<h4>6.1.9 <code class="docutils literal notranslate"><span class="pre">44-D1</span></code> 查询音频（经典蓝牙）名称<a class="headerlink" href="#d1" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>器材 → 模组，模组应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>ASCII，长度 = 实际字符数</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 44 D1 95 03
+应答：02 44 D1 47 59 4D 2D 44 35 45 36 5F 41 75 64 69 6F E0 03   // &quot;GYM-D5E6_Audio&quot;
+</pre></div>
+</div>
+<p>出厂默认名称为「前缀-XXXX_Audio」，后缀规则与 <code class="docutils literal notranslate"><span class="pre">44-C5</span></code> 相同，经 <code class="docutils literal notranslate"><span class="pre">44-C8</span></code> 修改后返回设定值。</p>
+</section>
+</section>
+<section id="x50">
+<h3>6.2 <code class="docutils literal notranslate"><span class="pre">0x50</span></code> 参数协商（模组发起）<a class="headerlink" href="#x50" title="链接到此标题。">¶</a></h3>
+<section id="id29">
+<h4>6.2.1 <code class="docutils literal notranslate"><span class="pre">50-00</span></code> 设备信息<a class="headerlink" href="#id29" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>模组 → 器材，器材应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>4 或 6 字节，全部小端</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>长度</p></th>
+<th class="head"><p>字段</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[厂商码</span> <span class="pre">W][机型码</span> <span class="pre">W]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[类型</span> <span class="pre">W][厂商码</span> <span class="pre">W][机型码</span> <span class="pre">W]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>收到合法应答即视为<strong>波特率锁定成功</strong>。</p></li>
+<li><p>&quot;类型&quot;须按器材实际类别上报，取值如下：</p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">DATA[0..1]</span></code></p></th>
+<th class="head"><p>类别</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x0000</span></code></p></td>
+<td><p>未定义</p></td>
+<td><p>不区分类别，<strong>仅联调阶段可暂填</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x0001</span></code></p></td>
+<td><p>跑步机</p></td>
+<td><p>Treadmill</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x0002</span></code></p></td>
+<td><p>健身车</p></td>
+<td><p>Indoor Bike</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x0003</span></code></p></td>
+<td><p>椭圆机</p></td>
+<td><p>Elliptical</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x0004</span></code></p></td>
+<td><p>划船机</p></td>
+<td><p>Rower</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x0005</span></code></p></td>
+<td><p>踏步机</p></td>
+<td><p>Stepper</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x0006</span></code></p></td>
+<td><p>登山机</p></td>
+<td><p>Stair Climber</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>4 字节：02 50 00 34 12 78 56 58 03                                    // 厂商 0x1234，机型 0x5678
+6 字节：02 50 00 01 00 34 12 78 56 59 03                              // 跑步机，其余同上
+</pre></div>
+</div>
+<p><strong>异常</strong>：DATA 不是 4 或 6 字节 → 丢弃，<strong>不锁定波特率</strong>，模组继续扫描。</p>
+</section>
+<section id="id30">
+<h4>6.2.2 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 速度参数<a class="headerlink" href="#id30" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>模组 → 器材，器材应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>2 或 4 字节，<strong>先最大、后最小</strong></p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>长度</p></th>
+<th class="head"><p>字段</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[最大速度</span> <span class="pre">B][最小速度</span> <span class="pre">B]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[最大速度</span> <span class="pre">W][最小速度</span> <span class="pre">W]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>单位 <strong>0.1 km/h</strong>（例：<code class="docutils literal notranslate"><span class="pre">0x78</span></code> = 120 → 12.0 km/h）；<code class="docutils literal notranslate"><span class="pre">50-03</span></code> 的 <code class="docutils literal notranslate"><span class="pre">bit0</span> <span class="pre">=</span> <span class="pre">1</span></code> 时为 <strong>0.1 mph</strong>。</p></li>
+<li><p><strong>本命令没有&quot;最小增量&quot;字段</strong>。模组固定声明最小增量为 0.1 km/h（英制 0.1 mph ⇒ 换算后 0.16 km/h），无需器材上报。</p></li>
+<li><p><strong>应答长度决定后续速度位宽</strong>：2 字节 → 速度按 <code class="docutils literal notranslate"><span class="pre">B</span></code>；4 字节 → 速度按 <code class="docutils literal notranslate"><span class="pre">W</span></code>。模组据此决定 <code class="docutils literal notranslate"><span class="pre">53-02</span></code> 与 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 的速度字段宽度（见 1.3），器材必须一致。</p></li>
+<li><p>最高速度 ≤25.5 km/h（或 mph）用 2 字节即可；需要更大速度时用 4 字节。</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>2 字节：02 50 02 78 0A 20 03        // 最大 12.0、最小 1.0 km/h
+4 字节：02 50 02 78 00 0A 00 20 03  // 最大 120、最小 10（0.1 km/h）
+</pre></div>
+</div>
+<p><strong>异常</strong>：DATA 不是 2 或 4 字节 → 丢弃，速度范围不声明，模组每 500 ms 重复请求。</p>
+<blockquote>
+<div><p><strong>注意数据区顺序是先最大、后最小</strong>，与常见的 min/max 相反。</p>
+</div></blockquote>
+<p><strong>运行期主动上报（折叠切换等场景）</strong></p>
+<p>本命令不受握手阶段限制：<strong>握手完成后器材仍可随时主动发送 <code class="docutils literal notranslate"><span class="pre">50-02</span></code></strong>（无需请求），模组会立即更新已声明的速度范围，器材无需重启、无需重连。</p>
+<p>典型场景：跑步机<strong>折叠/展开切换</strong>时，可设置的最高速度往往随之变化。若希望 APP 上的速度设置范围跟着切换，器材应在切换的瞬间主动上报一次 <code class="docutils literal notranslate"><span class="pre">50-02</span></code>：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>折叠→展开：02 50 02 78 0A 20 03      // 展开后 1.0 ~ 12.0 km/h
+展开→折叠：02 50 02 3C 06 68 03      // 折叠后 0.6 ~ 6.0 km/h
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>模组只在<strong>内部刷新</strong> FTMS 的 Supported Speed Range 数值，<strong>不会主动通知 APP</strong>；APP 需重新读取该特征值才能看到新范围。</p></li>
+<li><p>若切换后最高速度跨越 25.5 km/h（或 25.5 mph），可顺带把 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 改成另一宽度，模组会同步切换 <code class="docutils literal notranslate"><span class="pre">53-02</span></code> 的速度位宽（见 1.3）。<strong>但位宽一变，器材后续的 <code class="docutils literal notranslate"><span class="pre">53-02</span></code> 也要按新宽度收发</strong>，否则整帧错位；不跨越阈值时建议保持原宽度。</p></li>
+<li><p>建议在切换完成、速度稳定后上报，避免与 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 轮询的高峰挤在一起（间隔仍遵守 4.3）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">50-02</span></code> 上报只更新速度范围，<strong>不影响</strong> <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 轮询、也不重置已协商的坡度范围与单位。</p></li>
+<li><p><strong>别在上电握手完成前上报</strong>：模组收到 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 会把内部状态直接置为&quot;参数协商完成&quot;，若此时 <code class="docutils literal notranslate"><span class="pre">50-03</span></code> 还没应答，坡度协商会被跳过。实用判定：<strong>收到过 <code class="docutils literal notranslate"><span class="pre">50-03</span></code> 请求之后再上报</strong>。</p></li>
+</ul>
+</section>
+<section id="id31">
+<h4>6.2.3 <code class="docutils literal notranslate"><span class="pre">50-03</span></code> 坡度参数<a class="headerlink" href="#id31" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>模组 → 器材，器材应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p><strong>固定 3 字节</strong></p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>偏移</p></th>
+<th class="head"><p>字段</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>单位</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DATA[0]</span></code></p></td>
+<td><p>最大坡度</p></td>
+<td><p><strong>int8</strong></p></td>
+<td><p>1 %，可为负</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DATA[1]</span></code></p></td>
+<td><p>最小坡度</p></td>
+<td><p><strong>int8</strong></p></td>
+<td><p>1 %，可为负</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DATA[2]</span></code></p></td>
+<td><p>配置参数表（位域）</p></td>
+<td><p>uint8</p></td>
+<td><p>见下</p></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<div><p>坡度是<strong>有符号</strong>的 1 字节：<code class="docutils literal notranslate"><span class="pre">0x00</span></code>~<code class="docutils literal notranslate"><span class="pre">0x7F</span></code> 表示 0~+127 %（上坡），<code class="docutils literal notranslate"><span class="pre">0xFF</span></code> 表示 -1 %，<code class="docutils literal notranslate"><span class="pre">0xF5</span></code> 表示 -11 %（下坡）。负坡度即跑步机抬头/俯仰的反向（如下坡跑）。</p>
+</div></blockquote>
+<blockquote>
+<div><p>器材填<strong>原始 1 % 值</strong>即可，模组内部按 0.1 %（sint16）换算给 FTMS。</p>
+</div></blockquote>
+<p>配置参数表 <code class="docutils literal notranslate"><span class="pre">DATA[2]</span></code>：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>位</p></th>
+<th class="head"><p>含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>bit0</p></td>
+<td><p>计量单位：0 = 公制（km / km/h），1 = 英制（mile / mph）</p></td>
+</tr>
+<tr class="row-odd"><td><p>bit1</p></td>
+<td><p>支持暂停</p></td>
+</tr>
+<tr class="row-even"><td><p>bit2</p></td>
+<td><p>支持心率预警</p></td>
+</tr>
+<tr class="row-odd"><td><p>bit3~7</p></td>
+<td><p>保留，填 0</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">bit0</span></code> 是<strong>全局单位开关</strong>，影响 6.2.2 的速度参数、6.3 的速度与距离字段（见 1.3 的 2×2 表）。</p></li>
+<li><p>若最大坡度 ≠ 最小坡度，模组向 APP 声明支持坡度控制。</p></li>
+<li><p><strong>负坡度</strong>：<code class="docutils literal notranslate"><span class="pre">最大</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> 且 <code class="docutils literal notranslate"><span class="pre">最小</span> <span class="pre">&lt;</span> <span class="pre">0</span></code> 时，APP 可设置的范围包含下坡段；<code class="docutils literal notranslate"><span class="pre">最大</span> <span class="pre">=</span> <span class="pre">最小</span> <span class="pre">=</span> <span class="pre">0x00</span></code> 表示不支持坡度。</p></li>
+<li><p>心率范围由模组固定声明为 0~250、步进 1，无需器材上报。</p></li>
+<li><p>本命令的应答是<strong>解锁 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 轮询的开关</strong>，必须回复。</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 50 03 53 03
+应答：02 50 03 0F 00 00 5C 03        // 0 ~ +15 %（只有上坡）
+应答：02 50 03 0F F5 00 A9 03        // -11 % ~ +15 %（支持负坡度，F5 = -11）
+</pre></div>
+</div>
+<p><strong>异常</strong>：DATA 不是 3 字节 → 丢弃，<code class="docutils literal notranslate"><span class="pre">0x51</span></code> 轮询永不启动。</p>
+<blockquote>
+<div><p><strong>注意数据区顺序是先最大、后最小。</strong></p>
+</div></blockquote>
+</section>
+</section>
+<section id="x51">
+<h3>6.3 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 设备状态与数据<a class="headerlink" href="#x51" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>模组 → 器材，器材应答（也可主动上报）</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>1 / 2 / 13 / 14 字节</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">DATA[0]</span></code> 为设备状态：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>值</p></th>
+<th class="head"><p>状态</p></th>
+<th class="head"><p>允许的 DATA 长度</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x00</span></code></p></td>
+<td><p>待机 Idle</p></td>
+<td><p>1、13、14</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x01</span></code></p></td>
+<td><p>停机 Stop</p></td>
+<td><p>13、14</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x02</span></code></p></td>
+<td><p>倒计时启动</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x03</span></code></p></td>
+<td><p>运行中 Running</p></td>
+<td><p>13、14</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x04</span></code></p></td>
+<td><p>减速停止</p></td>
+<td><p>13、14</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x05</span></code></p></td>
+<td><p>故障</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x06</span></code></p></td>
+<td><p>禁用</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x0A</span></code></p></td>
+<td><p>暂停</p></td>
+<td><p>13、14</p></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<div><p>请只使用上表列出的状态值。未定义值会被记录但不触发任何 FTMS 通知，可能导致 APP 状态卡住。</p>
+</div></blockquote>
+<blockquote>
+<div><p>长度与状态不匹配时，模组<strong>先记录 <code class="docutils literal notranslate"><span class="pre">DATA[0]</span></code> 的状态、再丢弃整帧数据</strong>，表现为&quot;状态已变、数据还是旧值&quot;，请严格按上表长度回复。</p>
+</div></blockquote>
+<section id="id32">
+<h4>6.3.1 待机（长度 1 或 13/14）<a class="headerlink" href="#id32" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>长度</p></th>
+<th class="head"><p>布局</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[状态]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>13</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[状态][速度</span> <span class="pre">B][坡度][时间</span> <span class="pre">W][距离</span> <span class="pre">W][热量</span> <span class="pre">W][步数</span> <span class="pre">W][心率][预留]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>14</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[状态][速度</span> <span class="pre">W][坡度][时间</span> <span class="pre">W][距离</span> <span class="pre">W][热量</span> <span class="pre">W][步数</span> <span class="pre">W][心率][预留]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>长度 1（<code class="docutils literal notranslate"><span class="pre">[0x00]</span></code>）：模组收到后<strong>清空</strong>已保存的运动数据。</p></li>
+<li><p>长度 13/14：部分器材待机时仍上报完整数据，字段偏移与单位<strong>完全按 6.3.5 的表</strong>（状态 = <code class="docutils literal notranslate"><span class="pre">0x00</span></code>），模组按完整数据解析且<strong>不清空</strong>。</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>02 51 00 51 03                                            // 长度 1，清空数据
+02 51 00 00 00 00 00 00 00 00 00 00 00 00 00 00 51 03    // 长度 14，待机但带完整数据
+</pre></div>
+</div>
+</section>
+<section id="id33">
+<h4>6.3.2 倒计时启动（长度 2）<a class="headerlink" href="#id33" title="链接到此标题。">¶</a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">[0x02][倒计时秒数]</span></code></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">02</span> <span class="mi">51</span> <span class="mi">02</span> <span class="mi">05</span> <span class="mi">56</span> <span class="mi">03</span>      <span class="o">//</span> <span class="n">倒计时</span> <span class="mi">5</span> <span class="n">s</span> <span class="n">后启动</span>
+</pre></div>
+</div>
+<p><strong>异常</strong>：长度不是 2 → 丢弃。</p>
+</section>
+<section id="id34">
+<h4>6.3.3 故障（长度 2）<a class="headerlink" href="#id34" title="链接到此标题。">¶</a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">[0x05][故障码]</span></code></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">02</span> <span class="mi">51</span> <span class="mi">05</span> <span class="mi">03</span> <span class="mi">57</span> <span class="mi">03</span>      <span class="o">//</span> <span class="n">故障码</span> <span class="mi">3</span>
+</pre></div>
+</div>
+</section>
+<section id="id35">
+<h4>6.3.4 禁用（长度 2）<a class="headerlink" href="#id35" title="链接到此标题。">¶</a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">[0x06][禁用码]</span></code>，禁用码：<code class="docutils literal notranslate"><span class="pre">1</span></code> = 安全锁脱落，<code class="docutils literal notranslate"><span class="pre">2</span></code> = 设备睡眠。</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">02</span> <span class="mi">51</span> <span class="mi">06</span> <span class="mi">01</span> <span class="mi">56</span> <span class="mi">03</span>      <span class="o">//</span> <span class="n">安全锁脱落</span>
+</pre></div>
+</div>
+</section>
+<section id="id36">
+<h4>6.3.5 停机 / 运行中 / 减速停止 / 暂停（长度 13 或 14）<a class="headerlink" href="#id36" title="链接到此标题。">¶</a></h4>
+<p>13 字节是 8 位速度（对应 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答 2 字节），14 字节是 16 位速度（对应 4 字节），其后字段整体后移 1 字节：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>字段</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>13 字节偏移</p></th>
+<th class="head"><p>14 字节偏移</p></th>
+<th class="head"><p>单位</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>状态</p></td>
+<td><p>B</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>见上表</p></td>
+</tr>
+<tr class="row-odd"><td><p>速度</p></td>
+<td><p>B / W</p></td>
+<td><p>1</p></td>
+<td><p>1~2</p></td>
+<td><p>0.1 km/h（英制 0.1 mph）</p></td>
+</tr>
+<tr class="row-even"><td><p>坡度</p></td>
+<td><p><strong>B（有符号 int8）</strong></p></td>
+<td><p>2</p></td>
+<td><p>3</p></td>
+<td><p>1 %，可为负（下坡）</p></td>
+</tr>
+<tr class="row-odd"><td><p>时间</p></td>
+<td><p>W</p></td>
+<td><p>3~4</p></td>
+<td><p>4~5</p></td>
+<td><p>s</p></td>
+</tr>
+<tr class="row-even"><td><p>距离</p></td>
+<td><p>W</p></td>
+<td><p>5~6</p></td>
+<td><p>6~7</p></td>
+<td><p>见下</p></td>
+</tr>
+<tr class="row-odd"><td><p>热量</p></td>
+<td><p>W</p></td>
+<td><p>7~8</p></td>
+<td><p>8~9</p></td>
+<td><p>0.1 kcal</p></td>
+</tr>
+<tr class="row-even"><td><p>步数</p></td>
+<td><p>W</p></td>
+<td><p>9~10</p></td>
+<td><p>10~11</p></td>
+<td><p>步</p></td>
+</tr>
+<tr class="row-odd"><td><p>心率</p></td>
+<td><p>B</p></td>
+<td><p>11</p></td>
+<td><p>12</p></td>
+<td><p>次/分，无数据填 0</p></td>
+</tr>
+<tr class="row-even"><td><p>预留</p></td>
+<td><p>B</p></td>
+<td><p>12</p></td>
+<td><p>13</p></td>
+<td><p>填 0</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>距离字段</strong>（带分辨率标志）：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">bit15</span></code></p></th>
+<th class="head"><p>公制</p></th>
+<th class="head"><p>英制</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>低 15 位 × 1 m</p></td>
+<td><p>低 15 位 × 1.61 m</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>低 15 位 × 10 m</p></td>
+<td><p>低 15 位 × 16.1 m</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>器材按 <code class="docutils literal notranslate"><span class="pre">50-03</span></code> 的 <code class="docutils literal notranslate"><span class="pre">bit0</span></code> 填原始单位，<strong>不要先换算成公制再填</strong>。</p></li>
+<li><p>最大可表示：<code class="docutils literal notranslate"><span class="pre">bit15=1</span></code> 时 32767 × 10 = 327.67 km。</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>13 字节：02 51 03 34 03 9D 04 21 04 EB 02 00 00 00 00 30 03
+         // 运行中 5.2 km/h、坡度 3、1181 s、1057 m、74.7 kcal、步数 0、心率 0
+
+14 字节：02 51 03 4C 00 03 9D 04 21 04 EB 02 00 00 00 00 48 03
+         // 运行中 7.6 km/h、坡度 3、1181 s、1057 m、74.7 kcal、步数 0、心率 0
+
+13 字节（负坡度）：02 51 03 34 F9 9D 04 21 04 EB 02 00 00 00 00 CA 03
+         // 运行中 5.2 km/h、坡度 -7 %（F9 = -7）
+</pre></div>
+</div>
+<p><strong>异常</strong>：13/14 之外的长度 → 丢弃数据（状态字节已在解析前更新）。</p>
+</section>
+<section id="ftms">
+<h4>6.3.6 模组如何映射到 FTMS<a class="headerlink" href="#ftms" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>器材状态</p></th>
+<th class="head"><p>Training Status</p></th>
+<th class="head"><p>Machine Status</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x00</span></code> 待机</p></td>
+<td><p>idle</p></td>
+<td><p>status_reset / stop_by_user</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x02</span></code> 倒计时启动</p></td>
+<td><p>pre_workout</p></td>
+<td><p>start_by_user</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x03</span></code> 运行中</p></td>
+<td><p>quick_start</p></td>
+<td><p>start_by_user</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x0A</span></code> 暂停</p></td>
+<td><p>—</p></td>
+<td><p>pause_by_user</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x01</span></code> 停机</p></td>
+<td><p>idle</p></td>
+<td><p>stop_by_user</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x05</span></code> 故障</p></td>
+<td><p>other</p></td>
+<td><p>fault_notify(故障码)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x06</span></code> 禁用（1）</p></td>
+<td><p>other</p></td>
+<td><p>stop_by_safety_key</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x06</span></code> 禁用（2）</p></td>
+<td><p>other</p></td>
+<td><p>无</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="x53">
+<h3>6.4 <code class="docutils literal notranslate"><span class="pre">0x53</span></code> 控制命令（模组发起，器材必须应答）<a class="headerlink" href="#x53" title="链接到此标题。">¶</a></h3>
+<p>每条 <code class="docutils literal notranslate"><span class="pre">0x53</span></code> 命令都由器材回一帧<strong>相同 CMD-SCMD</strong> 的应答，数据区按各自的定义填。应答延迟建议 ≤100 ms。</p>
+<section id="id37">
+<h4>6.4.1 <code class="docutils literal notranslate"><span class="pre">53-01</span></code> 启动 / 就绪<a class="headerlink" href="#id37" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>模组 → 器材，器材应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>8 字节，协议预留，<strong>固定填 0</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>1 字节：倒计时秒数（<code class="docutils literal notranslate"><span class="pre">0</span></code> 表示立即启动）</p></td>
+</tr>
+<tr class="row-odd"><td><p>时机</p></td>
+<td><p>APP 点「开始」时<strong>第一条</strong>下发，约 100 ms 后跟 <code class="docutils literal notranslate"><span class="pre">53-09</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 53 01 00 00 00 00 00 00 00 00 52 03
+应答：02 53 01 03 51 03      // 3 s 倒计时后启动
+应答：02 53 01 00 52 03      // 立即启动
+</pre></div>
+</div>
+<p><strong>开始动作的顺序</strong>：模组<strong>先发 <code class="docutils literal notranslate"><span class="pre">53-01</span></code>，再发 <code class="docutils literal notranslate"><span class="pre">53-09</span></code></strong>。器材应两者都接受，且都按&quot;开始运动&quot;处理。</p>
+</section>
+<section id="id38">
+<h4>6.4.2 <code class="docutils literal notranslate"><span class="pre">53-02</span></code> 设置速度与坡度<a class="headerlink" href="#id38" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>模组 → 器材，器材应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA（<code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答 2 字节）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[目标速度</span> <span class="pre">B][目标坡度</span> <span class="pre">B（有符号）]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA（<code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答 2 字节）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[目标速度</span> <span class="pre">B][目标坡度</span> <span class="pre">B（有符号）]</span></code>（回<strong>目标值</strong>，与请求相同）</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 / 应答 DATA（<code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答 4 字节）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[目标速度</span> <span class="pre">W][目标坡度</span> <span class="pre">B（有符号）]</span></code>（回<strong>目标值</strong>，与请求相同）</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>两个字段<strong>总是同时下发</strong>；未被调整的那个填器材<strong>当前值</strong>，不是 0。</p></li>
+<li><p>速度单位 0.1 km/h（英制 0.1 mph）；坡度 <strong>1 %，有符号 int8</strong>，<code class="docutils literal notranslate"><span class="pre">0xF5</span></code> = -11 %、<code class="docutils literal notranslate"><span class="pre">0x00</span></code> = 0 %、<code class="docutils literal notranslate"><span class="pre">0x05</span></code> = +5 %。</p></li>
+<li><p>坡度支持负值时（下坡），按有符号填即可，例如 <code class="docutils literal notranslate"><span class="pre">-7</span> <span class="pre">%</span></code> 填 <code class="docutils literal notranslate"><span class="pre">0xF9</span></code>。</p></li>
+<li><p>速度位宽<strong>跟随 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答的 DATA 长度</strong>：2 字节 → <code class="docutils literal notranslate"><span class="pre">B</span></code>（帧长 2），4 字节 → <code class="docutils literal notranslate"><span class="pre">W</span></code>（帧长 3）。请求与应答同宽度，见 1.3。</p></li>
+<li><p>应答回<strong>目标值</strong>（与请求相同），表示&quot;已接受该目标&quot;；真实速度仍以 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 上报值为准。</p></li>
+<li><p>公制取整方式：APP 目标值（0.01 km/h）<strong>向下取整</strong>到 0.1 km/h；英制四舍五入到 0.1 mph。</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>`50-02` 应答 2 字节（速度 B）：
+请求 02 53 02 3C 05 68 03      // 目标 6.0 km/h、坡度 +5 %
+应答 02 53 02 3C 05 68 03      // 回目标值（与请求相同）
+
+请求 02 53 02 3C F9 94 03      // 目标 6.0 km/h、坡度 -7 %（F9 = -7）
+应答 02 53 02 3C F9 94 03      // 回目标值（与请求相同）
+
+`50-02` 应答 4 字节（速度 W）：
+请求 02 53 02 3C 00 05 68 03   // 目标速度 60（W = 0x003C）、坡度 +5 %
+应答 02 53 02 3C 00 05 68 03   // 回目标值（与请求相同）
+</pre></div>
+</div>
+</section>
+<section id="id39">
+<h4>6.4.3 <code class="docutils literal notranslate"><span class="pre">53-03</span></code> 停止<a class="headerlink" href="#id39" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>模组 → 器材，器材应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>无（回同码空帧）</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 53 03 50 03
+应答：02 53 03 50 03
+</pre></div>
+</div>
+<p>对应 FTMS 停止指令参数 <code class="docutils literal notranslate"><span class="pre">0x01</span></code>。</p>
+</section>
+<section id="id40">
+<h4>6.4.4 <code class="docutils literal notranslate"><span class="pre">53-09</span></code> 恢复 / 开始运动<a class="headerlink" href="#id40" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>模组 → 器材，器材应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>无（回同码空帧）</p></td>
+</tr>
+<tr class="row-odd"><td><p>时机</p></td>
+<td><p>紧跟在 <code class="docutils literal notranslate"><span class="pre">53-01</span></code> 之后（约 100 ms）</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 53 09 5A 03
+应答：02 53 09 5A 03
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">53-01</span></code> 与 <code class="docutils literal notranslate"><span class="pre">53-09</span></code> <strong>语义相同，都按&quot;开始运动&quot;处理</strong>；器材应两者都接受，且各自回帧（不要只回其中一条）。倒计时只在 <code class="docutils literal notranslate"><span class="pre">53-01</span></code> 的应答里给。</p>
+</section>
+<section id="a">
+<h4>6.4.5 <code class="docutils literal notranslate"><span class="pre">53-0A</span></code> 暂停<a class="headerlink" href="#a" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>模组 → 器材，器材应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无</p></td>
+</tr>
+<tr class="row-even"><td><p>应答 DATA</p></td>
+<td><p>无（回同码空帧）</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>请求：02 53 0A 59 03
+应答：02 53 0A 59 03
+</pre></div>
+</div>
+<p>对应 FTMS 停止指令参数 <code class="docutils literal notranslate"><span class="pre">0x02</span></code>。</p>
+</section>
+</section>
+<section id="id41">
+<h3>6.5 <code class="docutils literal notranslate"><span class="pre">60-0A</span></code> 请求模组重启<a class="headerlink" href="#id41" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>方向</p></td>
+<td><p>器材 → 模组，无应答</p></td>
+</tr>
+<tr class="row-odd"><td><p>请求 DATA</p></td>
+<td><p>无（携带数据也会被忽略）</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">02</span> <span class="mi">60</span> <span class="mi">0</span><span class="n">A</span> <span class="mi">6</span><span class="n">A</span> <span class="mi">03</span>
+</pre></div>
+</div>
+<p>模组收到后立即复位，无应答，BLE 连接会断开。复位期间串口无任何输出，时长取决于芯片启动；复位完成后<strong>从零开始重新握手</strong>（同 2.3 的上电时序），器材需重新应答 <code class="docutils literal notranslate"><span class="pre">50-00</span></code> / <code class="docutils literal notranslate"><span class="pre">50-03</span></code> / <code class="docutils literal notranslate"><span class="pre">50-02</span></code>。</p>
+</section>
+<section id="xx">
+<h3>6.6 <code class="docutils literal notranslate"><span class="pre">62-xx</span></code> 音频控制<a class="headerlink" href="#xx" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>CMD-SCMD</p></th>
+<th class="head"><p>功能</p></th>
+<th class="head"><p>示例帧</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">62-01</span></code></p></td>
+<td><p>播放 / 暂停（切换）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">62</span> <span class="pre">01</span> <span class="pre">63</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">62-02</span></code></p></td>
+<td><p>停止播放</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">62</span> <span class="pre">02</span> <span class="pre">60</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">62-03</span></code></p></td>
+<td><p>下一首</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">62</span> <span class="pre">03</span> <span class="pre">61</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">62-04</span></code></p></td>
+<td><p>上一首</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">62</span> <span class="pre">04</span> <span class="pre">66</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">62-0B</span></code></p></td>
+<td><p>音量 +</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">62</span> <span class="pre">0B</span> <span class="pre">69</span> <span class="pre">03</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">62-0C</span></code></p></td>
+<td><p>音量 -</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">62</span> <span class="pre">0C</span> <span class="pre">6E</span> <span class="pre">03</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>DATA 区必须为空，携带数据时模组静默丢弃。</p></li>
+<li><p>全部为<strong>无应答</strong>的单向控制指令；执行结果通过 <code class="docutils literal notranslate"><span class="pre">44-CB</span></code> 查询。</p></li>
+<li><p>音频未连接时发送，模组不报错也不执行。</p></li>
+<li><p>音量范围由模组内部限制，到达上下限后继续加减无效。</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="id42">
+<h2>7. 典型流程<a class="headerlink" href="#id42" title="链接到此标题。">¶</a></h2>
+<section id="id43">
+<h3>7.1 上电握手<a class="headerlink" href="#id43" title="链接到此标题。">¶</a></h3>
+<p>见 4.2 的时序图。三个关键点：</p>
+<ol class="arabic simple">
+<li><p>器材固定 9600 时，第一帧有效 <code class="docutils literal notranslate"><span class="pre">50-00</span></code> 在<strong>上电约 1.5 s</strong> 才到达。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">50-00</span></code> 应答后 0.5~1.0 s 才发 <code class="docutils literal notranslate"><span class="pre">50-03</span></code>，属正常，不是丢帧。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">50-03</span></code> 一应答，<code class="docutils literal notranslate"><span class="pre">0x51</span></code> 轮询即解锁（最迟 500 ms 内开始，且需 APP 已连接），<strong>不用等 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 完成</strong>。</p></li>
+</ol>
+</section>
+<section id="id44">
+<h3>7.2 运行期一轮<a class="headerlink" href="#id44" title="链接到此标题。">¶</a></h3>
+<pre  class="mermaid">
+        sequenceDiagram
+    autonumber
+    participant A as APP
+    participant M as 模组
+    participant E as 器材 MCU
+
+    A-&gt;&gt;M: BLE 连接
+    M-&gt;&gt;E: 02 44 C3 01 86 03（主动上报，状态变化时一次）
+    loop 每 500 ms
+        M-&gt;&gt;E: 02 51 51 03
+        E-&gt;&gt;M: 02 51 &lt;状态数据&gt; FCS 03
+        M-&gt;&gt;A: FTMS Treadmill Data 通知
+    end
+    </pre></section>
+<section id="id45">
+<h3>7.3 开始 / 暂停 / 停止<a class="headerlink" href="#id45" title="链接到此标题。">¶</a></h3>
+<pre  class="mermaid">
+        sequenceDiagram
+    autonumber
+    participant A as APP
+    participant M as 模组
+    participant E as 器材 MCU
+
+    A-&gt;&gt;M: 「开始」
+    M-&gt;&gt;E: 02 53 01 00 00 00 00 00 00 00 00 52 03（先）
+    E-&gt;&gt;M: 02 53 01 03 51 03（应答：3 s 倒计时）
+    M-&gt;&gt;E: 02 53 09 5A 03（约 100 ms 后）
+    E-&gt;&gt;M: 02 53 09 5A 03（应答，无数据）
+    E-&gt;&gt;M: 02 51 02 05 56 03（状态：倒计时启动）
+    E-&gt;&gt;M: 02 51 03 ... 03（状态：运行中）
+
+    A-&gt;&gt;M: 「设定速度/坡度」
+    M-&gt;&gt;E: 02 53 02 3C 05 68 03
+    E-&gt;&gt;M: 02 53 02 3C 05 68 03（应答：回目标值）
+
+    A-&gt;&gt;M: 「暂停」
+    M-&gt;&gt;E: 02 53 0A 59 03
+    E-&gt;&gt;M: 02 53 0A 59 03（应答）
+    E-&gt;&gt;M: 02 51 0A ... 03（状态：暂停）
+
+    A-&gt;&gt;M: 「停止」
+    M-&gt;&gt;E: 02 53 03 50 03
+    E-&gt;&gt;M: 02 53 03 50 03（应答）
+    E-&gt;&gt;M: 02 51 01 ... 03（状态：停机）
+    </pre></section>
+<section id="id46">
+<h3>7.4 器材 MCU 单独复位<a class="headerlink" href="#id46" title="链接到此标题。">¶</a></h3>
+<p>模组不会察觉，<strong>不会重新握手</strong>。器材可选两种做法：</p>
+<ol class="arabic simple">
+<li><p>自己保存上次协商结果（单位、坡度范围、速度范围），复位后直接恢复；</p></li>
+<li><p>主动发 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">60</span> <span class="pre">0A</span> <span class="pre">6A</span> <span class="pre">03</span></code> 让模组一起复位，走完整握手（约 1.5 s 后恢复）。</p></li>
+</ol>
+</section>
+<section id="app">
+<h3>7.5 APP 未连接时<a class="headerlink" href="#app" title="链接到此标题。">¶</a></h3>
+<ul class="simple">
+<li><p><strong>模组上电后约 5 s 才开启 BLE 广播</strong>，手机在此之前扫不到设备；这属于正常上电流程。</p></li>
+<li><p>模组<strong>不发</strong> <code class="docutils literal notranslate"><span class="pre">0x51</span></code>，也不做 <code class="docutils literal notranslate"><span class="pre">44-C3</span></code> 主动上报。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">44-xx</span></code> 查询仍可用（<code class="docutils literal notranslate"><span class="pre">44-C3</span></code> 会返回 <code class="docutils literal notranslate"><span class="pre">0x00</span></code>）。</p></li>
+<li><p>器材若主动上报 <code class="docutils literal notranslate"><span class="pre">0x51</span></code>，模组照常解析并缓存，只是不会有 APP 通知。</p></li>
+<li><p>调试时先让手机连上，否则会误判为&quot;协议不通&quot;。</p></li>
+</ul>
+</section>
+<section id="id47">
+<h3>7.6 跑步机折叠 / 展开切换<a class="headerlink" href="#id47" title="链接到此标题。">¶</a></h3>
+<p>折叠切换会改变可设置的最高速度，若希望 APP 上的速度范围跟着变，器材在切换瞬间主动上报一次 <code class="docutils literal notranslate"><span class="pre">50-02</span></code>（无需请求）：</p>
+<pre  class="mermaid">
+        sequenceDiagram
+    autonumber
+    participant A as APP
+    participant M as 模组
+    participant E as 器材 MCU
+
+    Note over E: 用户展开跑步机
+    E-&gt;&gt;M: 02 50 02 78 0A 20 03（展开后 1.0~12.0 km/h）
+    Note over M: 内部刷新 Supported Speed Range
+    A-&gt;&gt;M: 重新读取 Supported Speed Range
+    M-&gt;&gt;A: 1.0 ~ 12.0 km/h
+    Note over A: 速度设置上限同步为 12.0
+
+    Note over E: 用户折叠跑步机
+    E-&gt;&gt;M: 02 50 02 3C 06 68 03（折叠后 0.6~6.0 km/h）
+    A-&gt;&gt;M: 重新读取 Supported Speed Range
+    M-&gt;&gt;A: 0.6 ~ 6.0 km/h
+    </pre><p>要点：</p>
+<ul class="simple">
+<li><p>模组<strong>不会主动通知</strong> APP 范围已变，需 APP 重新读取该特征值。</p></li>
+<li><p>上报不影响 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 轮询、坡度范围与单位。</p></li>
+<li><p>若位宽需要变化（跨 25.5 km/h），<code class="docutils literal notranslate"><span class="pre">53-02</span></code> 随后也要按新宽度收发，见 6.2.2。</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="id48">
+<h2>8. 约束速查<a class="headerlink" href="#id48" title="链接到此标题。">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>类别</p></th>
+<th class="head"><p>约束</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>串口</p></td>
+<td><p>9600 8N1，TTL，共地</p></td>
+</tr>
+<tr class="row-odd"><td><p>上电</p></td>
+<td><p>约 1.5 s 后收到第一帧 <code class="docutils literal notranslate"><span class="pre">50-00</span></code>（9600 时）</p></td>
+</tr>
+<tr class="row-even"><td><p>应答</p></td>
+<td><p>收到请求后 ≥10 ms 再回</p></td>
+</tr>
+<tr class="row-odd"><td><p>帧间隔</p></td>
+<td><p>≥10 ms，建议 ≥50 ms</p></td>
+</tr>
+<tr class="row-even"><td><p>突发</p></td>
+<td><p>≤5 帧，之后空闲 ≥250 ms</p></td>
+</tr>
+<tr class="row-odd"><td><p>帧长</p></td>
+<td><p>≤40 字节；转发 APP 需 ≤当前 MTU</p></td>
+</tr>
+<tr class="row-even"><td><p>FCS</p></td>
+<td><p>CMD 起至 DATA 末字节异或，不含 <code class="docutils literal notranslate"><span class="pre">0x02</span></code>/<code class="docutils literal notranslate"><span class="pre">0x03</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>字节序</p></td>
+<td><p>多字节小端</p></td>
+</tr>
+<tr class="row-even"><td><p>单位</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">50-03.bit0</span></code> 全局决定公制/英制</p></td>
+</tr>
+<tr class="row-odd"><td><p>顺序</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">50-02</span></code>/<code class="docutils literal notranslate"><span class="pre">50-03</span></code> 均<strong>先最大、后最小</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>坡度</p></td>
+<td><p><strong>有符号 int8</strong>，1 %；负值 = 下坡（<code class="docutils literal notranslate"><span class="pre">0xF9</span></code> = -7 %）</p></td>
+</tr>
+<tr class="row-odd"><td><p>名称类</p></td>
+<td><p>1~29 字节，0 或 ≥30 丢弃不截断</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x53</span></code></p></td>
+<td><p>器材须回<strong>同码</strong>应答帧</p></td>
+</tr>
+<tr class="row-odd"><td><p>未知命令</p></td>
+<td><p>静默丢弃，无错误帧</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x51</span></code></p></td>
+<td><p>仅 APP 已连接时才轮询</p></td>
+</tr>
+<tr class="row-odd"><td><p>握手</p></td>
+<td><p>只在模组上电做一次</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">50-02</span></code></p></td>
+<td><p>运行期可随时主动上报（如折叠切换），刷新速度范围</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<hr class="docutils" />
+<section id="id49">
+<h2>附录 A 型号与电平<a class="headerlink" href="#id49" title="链接到此标题。">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>型号</p></th>
+<th class="head"><p>串口电平</p></th>
+<th class="head"><p>5 V 器材是否需要转换</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>SDC-LE-05</p></td>
+<td><p>3.3 V TTL</p></td>
+<td><p>需要</p></td>
+</tr>
+<tr class="row-odd"><td><p>SDC-LE-02HS</p></td>
+<td><p>3.3~5 V 兼容</p></td>
+<td><p>不需要</p></td>
+</tr>
+<tr class="row-even"><td><p>SDC-LE-02HD</p></td>
+<td><p>3.3~5 V 兼容</p></td>
+<td><p>不需要</p></td>
+</tr>
+</tbody>
+</table>
+<p>三型号的帧格式、命令与时序完全一致。</p>
+</section>
+<section id="b">
+<h2>附录 B 模组实现限制与调试建议<a class="headerlink" href="#b" title="链接到此标题。">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>项目</p></th>
+<th class="head"><p>现状</p></th>
+<th class="head"><p>对器材的影响</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>发送队列</p></td>
+<td><p>15 帧</p></td>
+<td><p>短时间灌入超过 15 帧时最早帧丢失</p></td>
+</tr>
+<tr class="row-odd"><td><p>发送节拍</p></td>
+<td><p>100 ms/帧</p></td>
+<td><p>连续命令之间至少相隔 ~100 ms</p></td>
+</tr>
+<tr class="row-even"><td><p>接收队列</p></td>
+<td><p>5 段</p></td>
+<td><p>突发超过 5 段会被覆盖</p></td>
+</tr>
+<tr class="row-odd"><td><p>解析节拍</p></td>
+<td><p>50 ms/段</p></td>
+<td><p>等效 20 段/秒</p></td>
+</tr>
+<tr class="row-even"><td><p>段长上限</p></td>
+<td><p>40 字节</p></td>
+<td><p>超长段被截断</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FFF1</span></code> 转发</p></td>
+<td><p><strong>在校验之前</strong>，只判长度</p></td>
+<td><p>校验失败的段也会到 APP，APP 需自行校验</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FFF2</span></code> 写入</p></td>
+<td><p>不做帧校验，原样下发</p></td>
+<td><p>APP 可注入任意字节；&gt;40 字节被截断</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">50-02</span></code> 缺失</p></td>
+<td><p>不阻塞 <code class="docutils literal notranslate"><span class="pre">0x51</span></code></p></td>
+<td><p>只有速度区间缺失</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x51</span></code> 长度不符</p></td>
+<td><p>先更新状态字节再丢弃数据</p></td>
+<td><p>状态会先变、数据保持旧值，器材务必按长度表回复</p></td>
+</tr>
+<tr class="row-odd"><td><p>SN</p></td>
+<td><p>仅 MAC 变化（换模组 / 重新烧录）时重算</p></td>
+<td><p>年份变化不会自动刷新</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">53-9F</span></code> 扩展数据</p></td>
+<td><p>实际未使用</p></td>
+<td><p>面板侧可预留：收到后直接丢弃即可</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x53</span></code> 应答</p></td>
+<td><p>下发后立即向 APP 回 success</p></td>
+<td><p>器材仍须按 6.4 回帧</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">53-02</span></code> 速度位宽</p></td>
+<td><p>由 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答的 DATA 长度决定（2 → B，4 → W）</p></td>
+<td><p>器材必须按同一宽度收发，否则整帧错位</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">50-02</span></code> 运行期上报</p></td>
+<td><p>立即刷新速度范围，不通知 APP</p></td>
+<td><p>APP 需重读 Supported Speed Range 才能看到新值</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">50-03</span></code> 运行期上报</p></td>
+<td><p>会重设状态机并<strong>重新请求 <code class="docutils literal notranslate"><span class="pre">50-02</span></code></strong></p></td>
+<td><p>只想改速度范围时，请只发 <code class="docutils literal notranslate"><span class="pre">50-02</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>名称写入</p></td>
+<td><p>立即写 flash 并刷新广播</p></td>
+<td><p>频繁写入会加速 flash 磨损</p></td>
+</tr>
+<tr class="row-even"><td><p>广播开启</p></td>
+<td><p>上电约 5 s 后</p></td>
+<td><p>手机 5 s 内扫不到属正常</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>调试建议</strong></p>
+<ul class="simple">
+<li><p>用 <code class="docutils literal notranslate"><span class="pre">FFF2</span></code> 手工注入任意帧，可绕过器材直接验证模组行为。</p></li>
+<li><p>用 <code class="docutils literal notranslate"><span class="pre">FFF1</span></code> 观察模组实际收到的原始段，包括校验失败的段。</p></li>
+</ul>
+</section>
+<section id="c">
+<h2>附录 C 当前固件未启用的命令<a class="headerlink" href="#c" title="链接到此标题。">¶</a></h2>
+<p>以下命令在协议/代码中有定义，但<strong>当前固件不处理</strong>（器材发来会被静默丢弃），保留供后续版本启用。</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>CMD</p></th>
+<th class="head"><p>SCMD</p></th>
+<th class="head"><p>名称</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x42</span></code></p></td>
+<td><p>—</p></td>
+<td><p>获取设备状态及数据（旧码）</p></td>
+<td><p>已由 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 取代，不要使用</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x50</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x04</span></code></p></td>
+<td><p>获取设备累计里程</p></td>
+<td><p>未实现</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x50</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x05</span></code></p></td>
+<td><p>获取设备模式参数</p></td>
+<td><p>未实现</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x53</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x00</span></code></p></td>
+<td><p>设置用户信息</p></td>
+<td><p>未实现</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0x44</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x0B</span></code></p></td>
+<td><p>设置运动模式</p></td>
+<td><p>未实现</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">0x53</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x9F</span></code></p></td>
+<td><p>扩展数据（模组 → 器材）</p></td>
+<td><p>仅当 APP 写入扩展特征时下发，模组不主动发；见下</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code class="docutils literal notranslate"><span class="pre">53-9F</span></code> 字段定义（预留）</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">DATA</span></code> = 2 字节 flags（小端）+ 若干字段，<strong>总长 3~35 字节</strong>（整帧不超过 40 字节）。</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>位</p></th>
+<th class="head"><p>含义</p></th>
+<th class="head"><p>后续字段</p></th>
+<th class="head"><p>长度</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Bit0</p></td>
+<td><p>解锁码</p></td>
+<td><p>Unlock Code</p></td>
+<td><p>6 字节（<code class="docutils literal notranslate"><span class="pre">0</span></code>~<code class="docutils literal notranslate"><span class="pre">F</span></code> 的 6 个十六进制字符）</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bit1</p></td>
+<td><p>心率</p></td>
+<td><p>Heart Rate</p></td>
+<td><p>1 字节</p></td>
+</tr>
+<tr class="row-even"><td><p>Bit2</p></td>
+<td><p>总卡路里</p></td>
+<td><p>Total Energy</p></td>
+<td><p>2 字节小端</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bit3</p></td>
+<td><p>动态卡路里</p></td>
+<td><p>Dynamic Energy</p></td>
+<td><p>2 字节小端</p></td>
+</tr>
+<tr class="row-even"><td><p>Bit4</p></td>
+<td><p>计步</p></td>
+<td><p>Step Count</p></td>
+<td><p>2 字节小端</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bit5</p></td>
+<td><p>运行时间</p></td>
+<td><p>Running Time</p></td>
+<td><p>2 字节小端，单位 s</p></td>
+</tr>
+<tr class="row-even"><td><p>Bit6</p></td>
+<td><p>RGB 颜色码</p></td>
+<td><p>RGB Color</p></td>
+<td><p>3 字节，依次 G、B、R</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bit7</p></td>
+<td><p>里程</p></td>
+<td><p>Distance</p></td>
+<td><p>3 字节小端，单位米</p></td>
+</tr>
+<tr class="row-even"><td><p>Bit8~15</p></td>
+<td><p>保留</p></td>
+<td><p>无</p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+<p>字段按 bit0 起逐位顺序拼接，仅对应位置 1 时出现。</p>
+<p>例：心率 120、总卡路里 300 ⇒ <code class="docutils literal notranslate"><span class="pre">flags</span> <span class="pre">=</span> <span class="pre">0x0006</span></code>：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">02</span> <span class="mi">53</span> <span class="mi">9</span><span class="n">F</span> <span class="mi">06</span> <span class="mi">00</span> <span class="mi">78</span> <span class="mi">2</span><span class="n">C</span> <span class="mi">01</span> <span class="mi">9</span><span class="n">F</span> <span class="mi">03</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>保留位填 0。</p></li>
+<li><p>器材若不需要该功能，可直接丢弃此帧（无应答）。</p></li>
+<li><p><strong>当前 APP 尚未使用该扩展数据</strong>，器材未收到属正常现象。</p></li>
+</ul>
+</section>
+<section id="d">
+<h2>附录 D 验收用例<a class="headerlink" href="#d" title="链接到此标题。">¶</a></h2>
+<blockquote>
+<div><p>全部用例假定：9600 8N1、公制（<code class="docutils literal notranslate"><span class="pre">bit0</span> <span class="pre">=</span> <span class="pre">0</span></code>）、手机已连接 BLE（除标注外）。</p>
+</div></blockquote>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>#</p></th>
+<th class="head"><p>输入</p></th>
+<th class="head"><p>期望模组行为</p></th>
+<th class="head"><p>期望 APP 表现</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>上电，器材静默</p></td>
+<td><p>每 500 ms 发一次 <code class="docutils literal notranslate"><span class="pre">50-00</span></code>，波特率循环</p></td>
+<td><p>无数据</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">00</span> <span class="pre">34</span> <span class="pre">12</span> <span class="pre">78</span> <span class="pre">56</span> <span class="pre">58</span> <span class="pre">03</span></code></p></td>
+<td><p>停止扫描；0.5~1 s 后发 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">03</span> <span class="pre">53</span> <span class="pre">03</span></code></p></td>
+<td><p>无变化</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">00</span> <span class="pre">34</span> <span class="pre">12</span> <span class="pre">78</span> <span class="pre">56</span> <span class="pre">00</span> <span class="pre">58</span> <span class="pre">03</span></code>（DATA 长 5）</p></td>
+<td><p>丢弃，继续扫描</p></td>
+<td><p>无数据</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">03</span> <span class="pre">0F</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">5C</span> <span class="pre">03</span></code></p></td>
+<td><p>开始 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">51</span> <span class="pre">51</span> <span class="pre">03</span></code>，并发 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">02</span> <span class="pre">52</span> <span class="pre">03</span></code></p></td>
+<td><p>出现实时数据（全 0）</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">02</span> <span class="pre">78</span> <span class="pre">0A</span> <span class="pre">20</span> <span class="pre">03</span></code></p></td>
+<td><p>停止请求速度参数</p></td>
+<td><p>速度区间 1.0~12.0 km/h</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">51</span> <span class="pre">03</span> <span class="pre">34</span> <span class="pre">03</span> <span class="pre">9D</span> <span class="pre">04</span> <span class="pre">21</span> <span class="pre">04</span> <span class="pre">EB</span> <span class="pre">02</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">30</span> <span class="pre">03</span></code></p></td>
+<td><p>解析并通知</p></td>
+<td><p>5.2 km/h、坡度 3、1181 s、1057 m、74.7 kcal</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">51</span> <span class="pre">03</span> <span class="pre">4C</span> <span class="pre">00</span> <span class="pre">03</span> <span class="pre">9D</span> <span class="pre">04</span> <span class="pre">21</span> <span class="pre">04</span> <span class="pre">EB</span> <span class="pre">02</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">48</span> <span class="pre">03</span></code></p></td>
+<td><p>同上（16 位速度，<code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答为 4 字节时）</p></td>
+<td><p>7.6 km/h</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">51</span> <span class="pre">03</span> <span class="pre">34</span> <span class="pre">03</span> <span class="pre">9D</span> <span class="pre">04</span> <span class="pre">FC</span> <span class="pre">03</span></code>（DATA 长 5）</p></td>
+<td><p>丢弃数据；状态字节已先更新为 <code class="docutils literal notranslate"><span class="pre">0x03</span></code></p></td>
+<td><p>状态变运行中，数据保持上一帧</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">51</span> <span class="pre">00</span> <span class="pre">51</span> <span class="pre">03</span></code></p></td>
+<td><p>清空运动数据</p></td>
+<td><p>数据归零、状态待机</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">44</span> <span class="pre">C3</span> <span class="pre">87</span> <span class="pre">03</span></code></p></td>
+<td><p>回 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">44</span> <span class="pre">C3</span> <span class="pre">01</span> <span class="pre">86</span> <span class="pre">03</span></code></p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">44</span> <span class="pre">C7</span> <span class="pre">47</span> <span class="pre">59</span> <span class="pre">4D</span> <span class="pre">2D</span> <span class="pre">44</span> <span class="pre">35</span> <span class="pre">45</span> <span class="pre">36</span> <span class="pre">FF</span> <span class="pre">03</span></code></p></td>
+<td><p>回 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">44</span> <span class="pre">C7</span> <span class="pre">00</span> <span class="pre">83</span> <span class="pre">03</span></code>，广播名变更为 &quot;GYM-D5E6&quot;</p></td>
+<td><p>扫描可见新名称</p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">44</span> <span class="pre">C7</span> <span class="pre">83</span> <span class="pre">03</span></code>（DATA 为空）</p></td>
+<td><p>无应答</p></td>
+<td><p>名称不变</p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">44</span> <span class="pre">CA</span> <span class="pre">8E</span> <span class="pre">03</span></code></p></td>
+<td><p>回 17 字符 SN</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p>14</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">62</span> <span class="pre">01</span> <span class="pre">63</span> <span class="pre">03</span></code></p></td>
+<td><p>无应答，音乐播放/暂停切换</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-even"><td><p>15</p></td>
+<td><p>APP 点「开始」</p></td>
+<td><p>先 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">01</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">52</span> <span class="pre">03</span></code>，约 100 ms 后 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">09</span> <span class="pre">5A</span> <span class="pre">03</span></code></p></td>
+<td><p>器材按倒计时启动</p></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p>器材回 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">01</span> <span class="pre">03</span> <span class="pre">51</span> <span class="pre">03</span></code></p></td>
+<td><p>记录 3 s 倒计时（当前固件仅转发到 <code class="docutils literal notranslate"><span class="pre">FFF1</span></code>）</p></td>
+<td><p>启动倒计时显示</p></td>
+</tr>
+<tr class="row-even"><td><p>17</p></td>
+<td><p>APP 设 6.0 km/h、坡度 5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">02</span> <span class="pre">3C</span> <span class="pre">05</span> <span class="pre">68</span> <span class="pre">03</span></code></p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p>18</p></td>
+<td><p>器材回 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">02</span> <span class="pre">3C</span> <span class="pre">05</span> <span class="pre">68</span> <span class="pre">03</span></code>（回目标值）</p></td>
+<td><p>当前固件仅转发到 <code class="docutils literal notranslate"><span class="pre">FFF1</span></code></p></td>
+<td><p>目标速度回显</p></td>
+</tr>
+<tr class="row-even"><td><p>19</p></td>
+<td><p>APP 点「暂停」</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">0A</span> <span class="pre">59</span> <span class="pre">03</span></code>；器材回同码空帧</p></td>
+<td><p>状态转暂停</p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p>APP 点「停止」</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">03</span> <span class="pre">50</span> <span class="pre">03</span></code>；器材回同码空帧</p></td>
+<td><p>状态转停机</p></td>
+</tr>
+<tr class="row-even"><td><p>21</p></td>
+<td><p>器材不回任何 <code class="docutils literal notranslate"><span class="pre">0x53</span></code> 应答</p></td>
+<td><p>模组不重发、不报错</p></td>
+<td><p>APP 仍显示&quot;成功&quot;，但状态不变（靠 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 判断）</p></td>
+</tr>
+<tr class="row-odd"><td><p>22</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">60</span> <span class="pre">0A</span> <span class="pre">6A</span> <span class="pre">03</span></code></p></td>
+<td><p>立即复位，无应答；约 1.5 s 后 9600 下重新收到 <code class="docutils literal notranslate"><span class="pre">50-00</span></code></p></td>
+<td><p>连接断开</p></td>
+</tr>
+<tr class="row-even"><td><p>23</p></td>
+<td><p>连续发两帧且间隔 0 ms</p></td>
+<td><p>合并为一段，整段丢弃（该段仍会转发到 <code class="docutils literal notranslate"><span class="pre">FFF1</span></code>）</p></td>
+<td><p>数据无更新</p></td>
+</tr>
+<tr class="row-odd"><td><p>24</p></td>
+<td><p>发 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">44</span> <span class="pre">C3</span> <span class="pre">87</span> <span class="pre">02</span></code>（帧尾错）</p></td>
+<td><p>丢弃</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-even"><td><p>25</p></td>
+<td><p>断开手机 BLE</p></td>
+<td><p>停止 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 轮询，主动上报 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">44</span> <span class="pre">C3</span> <span class="pre">00</span> <span class="pre">87</span> <span class="pre">03</span></code></p></td>
+<td><p>数据停止</p></td>
+</tr>
+<tr class="row-odd"><td><p>26</p></td>
+<td><p>运行期器材主动发 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">02</span> <span class="pre">78</span> <span class="pre">0A</span> <span class="pre">20</span> <span class="pre">03</span></code>（折叠→展开）</p></td>
+<td><p>刷新速度范围，不重启、不影响 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 轮询</p></td>
+<td><p>APP 重读后上限变为 12.0 km/h</p></td>
+</tr>
+<tr class="row-even"><td><p>27</p></td>
+<td><p>运行期器材主动发 <code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">02</span> <span class="pre">3C</span> <span class="pre">06</span> <span class="pre">68</span> <span class="pre">03</span></code>（展开→折叠）</p></td>
+<td><p>同上</p></td>
+<td><p>APP 重读后上限变为 6.0 km/h</p></td>
+</tr>
+<tr class="row-odd"><td><p>28</p></td>
+<td><p>运行期器材发 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 把长度从 2 改成 4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">53-02</span></code> 的速度字段随之变为 2 字节</p></td>
+<td><p>APP 无感知；器材后续必须按 3 字节帧收发</p></td>
+</tr>
+<tr class="row-even"><td><p>29</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">50</span> <span class="pre">03</span> <span class="pre">0F</span> <span class="pre">F5</span> <span class="pre">00</span> <span class="pre">A9</span> <span class="pre">03</span></code>（-11 % ~ +15 %）</p></td>
+<td><p>声明坡度范围含负值</p></td>
+<td><p>坡度设置范围出现负值</p></td>
+</tr>
+<tr class="row-odd"><td><p>30</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">51</span> <span class="pre">03</span> <span class="pre">34</span> <span class="pre">F9</span> <span class="pre">9D</span> <span class="pre">04</span> <span class="pre">21</span> <span class="pre">04</span> <span class="pre">EB</span> <span class="pre">02</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">CA</span> <span class="pre">03</span></code></p></td>
+<td><p>坡度按有符号解析</p></td>
+<td><p>坡度显示 -7 %</p></td>
+</tr>
+<tr class="row-even"><td><p>31</p></td>
+<td><p>APP 设 -7 % 坡度</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">02</span> <span class="pre">53</span> <span class="pre">02</span> <span class="pre">3C</span> <span class="pre">F9</span> <span class="pre">94</span> <span class="pre">03</span></code>（坡度字节 <code class="docutils literal notranslate"><span class="pre">0xF9</span></code>）</p></td>
+<td><p>器材执行下坡</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="e">
+<h2>附录 E 修订记录<a class="headerlink" href="#e" title="链接到此标题。">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>文档版本</p></th>
+<th class="head"><p>修订日期</p></th>
+<th class="head"><p>修订内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>V1.0</p></td>
+<td><p>2026-10-17</p></td>
+<td><p>首次发布</p></td>
+</tr>
+<tr class="row-odd"><td><p>V1.1</p></td>
+<td><p>2026-12-10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FFF1</span></code> 改为&quot;先转发后校验&quot;；区分组帧整帧丢弃与 <code class="docutils literal notranslate"><span class="pre">FFF2</span></code> 截断；名称类统一为 1~29 字节、0 或 ≥30 丢弃；<code class="docutils literal notranslate"><span class="pre">50-02</span></code> 明确无最小增量字段；距离换算改为 2×2 表；补全 <code class="docutils literal notranslate"><span class="pre">44-C3</span></code> 主动上报帧；<code class="docutils literal notranslate"><span class="pre">50-00</span></code> 补充类型码取值表（跑步机/健身车/椭圆机/划船机/踏步机/登山机）；<code class="docutils literal notranslate"><span class="pre">0x53</span></code> 明确为<strong>需应答</strong>的双向命令并补全应答帧（<code class="docutils literal notranslate"><span class="pre">53-01</span></code> 回倒计时、<code class="docutils literal notranslate"><span class="pre">53-02</span></code> 回目标值、<code class="docutils literal notranslate"><span class="pre">53-03</span></code>/<code class="docutils literal notranslate"><span class="pre">53-09</span></code>/<code class="docutils literal notranslate"><span class="pre">53-0A</span></code> 回同码空帧）；<code class="docutils literal notranslate"><span class="pre">0x53</span></code> 开始顺序改为先 <code class="docutils literal notranslate"><span class="pre">01</span></code> 后 <code class="docutils literal notranslate"><span class="pre">09</span></code>；新增速度位宽规则（由 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 应答长度决定 B/W）；<code class="docutils literal notranslate"><span class="pre">50-02</span></code> 支持运行期主动上报（跑步机折叠切换时刷新速度范围）；坡度字段改为有符号 int8，支持负坡度（下坡）；6.3.1 补长度 13/14 布局；2.1 波特率改为&quot;建议值 + 自动扫描&quot;；待机长度表述统一；未启用命令移入附录 C；新增快速接入、量纲总表、错误处理表、验收用例</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+  <div>
+    <h3><a href="../index.html">目录</a></h3>
+    <ul>
+<li><a class="reference internal" href="#">健身器材串口通信协议（模组 ↔ 器材 MCU）</a><ul>
+<li><a class="reference internal" href="#id1">目录</a></li>
+<li><a class="reference internal" href="#id2">0. 快速接入（器材侧最小实现）</a><ul>
+<li><a class="reference internal" href="#id3">0.1 接线与串口参数</a></li>
+<li><a class="reference internal" href="#id4">0.2 必须应答的 4 条命令</a></li>
+<li><a class="reference internal" href="#id5">0.3 六条必知约束</a></li>
+<li><a class="reference internal" href="#id6">0.4 器材侧最小状态机</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id7">1. 术语、数值约定与量纲</a><ul>
+<li><a class="reference internal" href="#id8">1.1 名词</a></li>
+<li><a class="reference internal" href="#id9">1.2 数值约定</a></li>
+<li><a class="reference internal" href="#id10">1.3 量纲总表</a></li>
+<li><a class="reference internal" href="#id11">1.4 阅读路径</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id12">2. 物理层与硬件</a><ul>
+<li><a class="reference internal" href="#id13">2.1 串口参数</a></li>
+<li><a class="reference internal" href="#id14">2.2 型号与电平</a></li>
+<li><a class="reference internal" href="#id15">2.3 波特率自适应</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id16">3. 帧格式与解析</a><ul>
+<li><a class="reference internal" href="#id17">3.1 帧结构</a></li>
+<li><a class="reference internal" href="#id18">3.2 校验算法</a></li>
+<li><a class="reference internal" href="#id19">3.3 长度与容量限制</a></li>
+<li><a class="reference internal" href="#x02-0x03">3.4 数据区允许出现 <code class="docutils literal notranslate"><span class="pre">0x02</span></code> / <code class="docutils literal notranslate"><span class="pre">0x03</span></code></a></li>
+<li><a class="reference internal" href="#id20">3.5 错误处理</a></li>
+<li><a class="reference internal" href="#id21">3.6 示例帧</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id22">4. 模组调度与时序</a><ul>
+<li><a class="reference internal" href="#id23">4.1 调度节拍</a></li>
+<li><a class="reference internal" href="#id24">4.2 上电握手时序</a></li>
+<li><a class="reference internal" href="#id25">4.3 帧间隔要求</a></li>
+<li><a class="reference internal" href="#id26">4.4 握手丢失行为对照</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id27">5. 命令总表</a></li>
+<li><a class="reference internal" href="#id28">6. 命令详解</a><ul>
+<li><a class="reference internal" href="#x44">6.1 <code class="docutils literal notranslate"><span class="pre">0x44</span></code> 信息服务（器材发起）</a><ul>
+<li><a class="reference internal" href="#c3-app">6.1.1 <code class="docutils literal notranslate"><span class="pre">44-C3</span></code> 查询 APP 连接状态</a></li>
+<li><a class="reference internal" href="#c5-ble">6.1.2 <code class="docutils literal notranslate"><span class="pre">44-C5</span></code> 查询 BLE 名称</a></li>
+<li><a class="reference internal" href="#c6-ble-mac">6.1.3 <code class="docutils literal notranslate"><span class="pre">44-C6</span></code> 查询 BLE MAC</a></li>
+<li><a class="reference internal" href="#c7-ble">6.1.4 <code class="docutils literal notranslate"><span class="pre">44-C7</span></code> 修改 BLE 名称</a></li>
+<li><a class="reference internal" href="#c8">6.1.5 <code class="docutils literal notranslate"><span class="pre">44-C8</span></code> 修改音频（经典蓝牙）名称</a></li>
+<li><a class="reference internal" href="#c9">6.1.6 <code class="docutils literal notranslate"><span class="pre">44-C9</span></code> 查询设备型号</a></li>
+<li><a class="reference internal" href="#ca-sn">6.1.7 <code class="docutils literal notranslate"><span class="pre">44-CA</span></code> 查询 SN</a></li>
+<li><a class="reference internal" href="#cb">6.1.8 <code class="docutils literal notranslate"><span class="pre">44-CB</span></code> 查询音频状态</a></li>
+<li><a class="reference internal" href="#d1">6.1.9 <code class="docutils literal notranslate"><span class="pre">44-D1</span></code> 查询音频（经典蓝牙）名称</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#x50">6.2 <code class="docutils literal notranslate"><span class="pre">0x50</span></code> 参数协商（模组发起）</a><ul>
+<li><a class="reference internal" href="#id29">6.2.1 <code class="docutils literal notranslate"><span class="pre">50-00</span></code> 设备信息</a></li>
+<li><a class="reference internal" href="#id30">6.2.2 <code class="docutils literal notranslate"><span class="pre">50-02</span></code> 速度参数</a></li>
+<li><a class="reference internal" href="#id31">6.2.3 <code class="docutils literal notranslate"><span class="pre">50-03</span></code> 坡度参数</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#x51">6.3 <code class="docutils literal notranslate"><span class="pre">0x51</span></code> 设备状态与数据</a><ul>
+<li><a class="reference internal" href="#id32">6.3.1 待机（长度 1 或 13/14）</a></li>
+<li><a class="reference internal" href="#id33">6.3.2 倒计时启动（长度 2）</a></li>
+<li><a class="reference internal" href="#id34">6.3.3 故障（长度 2）</a></li>
+<li><a class="reference internal" href="#id35">6.3.4 禁用（长度 2）</a></li>
+<li><a class="reference internal" href="#id36">6.3.5 停机 / 运行中 / 减速停止 / 暂停（长度 13 或 14）</a></li>
+<li><a class="reference internal" href="#ftms">6.3.6 模组如何映射到 FTMS</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#x53">6.4 <code class="docutils literal notranslate"><span class="pre">0x53</span></code> 控制命令（模组发起，器材必须应答）</a><ul>
+<li><a class="reference internal" href="#id37">6.4.1 <code class="docutils literal notranslate"><span class="pre">53-01</span></code> 启动 / 就绪</a></li>
+<li><a class="reference internal" href="#id38">6.4.2 <code class="docutils literal notranslate"><span class="pre">53-02</span></code> 设置速度与坡度</a></li>
+<li><a class="reference internal" href="#id39">6.4.3 <code class="docutils literal notranslate"><span class="pre">53-03</span></code> 停止</a></li>
+<li><a class="reference internal" href="#id40">6.4.4 <code class="docutils literal notranslate"><span class="pre">53-09</span></code> 恢复 / 开始运动</a></li>
+<li><a class="reference internal" href="#a">6.4.5 <code class="docutils literal notranslate"><span class="pre">53-0A</span></code> 暂停</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id41">6.5 <code class="docutils literal notranslate"><span class="pre">60-0A</span></code> 请求模组重启</a></li>
+<li><a class="reference internal" href="#xx">6.6 <code class="docutils literal notranslate"><span class="pre">62-xx</span></code> 音频控制</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id42">7. 典型流程</a><ul>
+<li><a class="reference internal" href="#id43">7.1 上电握手</a></li>
+<li><a class="reference internal" href="#id44">7.2 运行期一轮</a></li>
+<li><a class="reference internal" href="#id45">7.3 开始 / 暂停 / 停止</a></li>
+<li><a class="reference internal" href="#id46">7.4 器材 MCU 单独复位</a></li>
+<li><a class="reference internal" href="#app">7.5 APP 未连接时</a></li>
+<li><a class="reference internal" href="#id47">7.6 跑步机折叠 / 展开切换</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id48">8. 约束速查</a></li>
+<li><a class="reference internal" href="#id49">附录 A 型号与电平</a></li>
+<li><a class="reference internal" href="#b">附录 B 模组实现限制与调试建议</a></li>
+<li><a class="reference internal" href="#c">附录 C 当前固件未启用的命令</a></li>
+<li><a class="reference internal" href="#d">附录 D 验收用例</a></li>
+<li><a class="reference internal" href="#e">附录 E 修订记录</a></li>
+</ul>
+</li>
+</ul>
+
+  </div>
+  <div>
+    <h4>上一主题</h4>
+    <p class="topless"><a href="../modules/sdc-hr-p01/sdc-hr-p01.html"
+                          title="上一章">SDC-HR-P01（心率监测型）</a></p>
+  </div>
+  <div>
+    <h4>下一主题</h4>
+    <p class="topless"><a href="../app-test/app-guide.html"
+                          title="下一章">模组接入 APP 测试指导</a></p>
+  </div>
+  <div role="note" aria-label="source link">
+    <h3>本页</h3>
+    <ul class="this-page-menu">
+      <li><a href="../_sources/protocol/serial-protocol_V1.1.md.txt"
+            rel="nofollow">显示源代码</a></li>
+    </ul>
+   </div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">快速搜索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="提交" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>导航</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../genindex.html" title="总索引"
+             >索引</a></li>
+        <li class="right" >
+          <a href="../app-test/app-guide.html" title="模组接入 APP 测试指导"
+             >下一页</a> |</li>
+        <li class="right" >
+          <a href="../modules/sdc-hr-p01/sdc-hr-p01.html" title="SDC-HR-P01（心率监测型）"
+             >上一页</a> |</li>
+        <li class="nav-item nav-item-0"><a href="../index.html">staytrue 0.1 文档</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">健身器材串口通信协议（模组 ↔ 器材 MCU）</a></li>
+
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; 版权所有 2026, xavier.
+      由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0创建。
+    </div>
+  </body>
+</html>
