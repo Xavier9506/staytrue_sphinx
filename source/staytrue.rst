@@ -19,42 +19,42 @@ STAYTRUE系列模组根据蓝牙规格与功能定位，适配不同场景需求
      - 安装方式
      - 关键兼容特性
      - 典型供电
-   * - SDC-LE-01
+   * - :doc:`SDC-LE-01 <modules/sdc-le-01/sdc-le-01>`
      - 成本更低，引脚全部引出，支持基础定制
      - 贴片
      - BLE单模
      - 1.8~3.6V（3.3V）
-   * - SDC-LE-01D
+   * - :doc:`SDC-LE-01D <modules/sdc-le-01d/sdc-le-01d>`
      - 插件设计，快速组装
      - 插针
      - BLE单模+5V供电+串口
      - 3~5.5V（5V）
-   * - SDC-LE-A3
+   * - :doc:`SDC-LE-A3 <modules/sdc-le-a3/sdc-le-a3>`
      - 极致成本控制，满足基础BLE通信需求
      - 贴片
      - BLE单模
      - 2~4.5V（3.3V）
-   * - SDC-LE-A3L
+   * - :doc:`SDC-LE-A3L <modules/sdc-le-a3l/sdc-le-a3l>`
      - 双安装方式（贴片+插针），适配多形态产品
      - 贴片+插针
      - BLE单模
      - 2~4.5V（3.3V）
-   * - SDC-LE-05
+   * - :doc:`SDC-LE-05 <modules/sdc-le-05/sdc-le-05>`
      - 完整音频引脚，支持BT/BLE双模
      - 贴片
      - BT(音频)/BLE双模
      - 2.4~4.5V（3.3V）
-   * - SDC-LE-02HD
+   * - :doc:`SDC-LE-02HD <modules/sdc-le-02hd/sdc-le-02hd>`
      - 强化5V电压+串口兼容，跨设备适配
      - 插针
      - BT(音频)/BLE双模+5V供电/串口
      - 3~5V（5V）
-   * - SDC-LE-02HS
+   * - :doc:`SDC-LE-02HS <modules/sdc-le-02hs/sdc-le-02hs>`
      - 强化5V电压+串口兼容，跨设备适配
      - 贴片
      - BT(音频)/BLE双模+5V供电\串口
      - 3~5V（5V）
-   * - SDC-HR-P01
+   * - :doc:`SDC-HR-P01 <modules/sdc-hr-p01/sdc-hr-p01>`
      - 内置心率算法，即插即用，无需二次开发
      - 专用接口
      - 串口通信

@@ -1,13 +1,3 @@
 {
-    "app-test/app-guide": 0.033,
-    "index": 0.011,
-    "modules/sdc-le-01/sdc-le-01": 0.021,
-    "modules/sdc-le-01d/sdc-le-01d": 0.012,
-    "modules/sdc-le-02hd/sdc-le-02hd": 0.024,
-    "modules/sdc-le-02hs/sdc-le-02hs": 0.02,
-    "modules/sdc-le-05/sdc-le-05": 0.021,
-    "modules/sdc-le-a3/sdc-le-a3": 0.018,
-    "modules/sdc-le-a3h/sdc-le-a3h": 0.007,
-    "modules/sdc-le-a3l/sdc-le-a3l": 0.046,
-    "protocol/serial-protocol_V1.1": 0.093
+    "staytrue": 0.03
 }
