@@ -1,3 +1,4 @@
 {
-    "staytrue": 0.03
+    "modules/sdc-le-a3l/sdc-le-a3l": 0.049,
+    "staytrue": 0.019
 }
